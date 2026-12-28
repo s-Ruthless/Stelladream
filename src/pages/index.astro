@@ -10,6 +10,7 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
 );
 
 const featured = projects.filter((p) => p.data.featured);
+const shownProjects = (featured.length > 0 ? featured : projects).slice(0, 4);
 
 const dialTicks = Array.from({ length: 72 }, (_, i) => {
   const angle = (i * 5 * Math.PI) / 180;
@@ -185,8 +186,8 @@ const dialTicks = Array.from({ length: 72 }, (_, i) => {
         </a>
       </div>
 
-      <div class="project-grid project-grid--compact" data-reveal-grid>
-        {(featured.length > 0 ? featured : projects).slice(0, 4).map((project, i) => <ProjectCard project={project} index={i + 1} />)}
+      <div class="project-grid project-grid--compact" data-count={shownProjects.length} data-reveal-grid>
+        {shownProjects.map((project, i) => <ProjectCard project={project} index={i + 1} />)}
       </div>
     </section>
 

@@ -30,7 +30,7 @@ const pages = Array.from({ length: pageCount }, (_, p) => projects.slice(p * PER
   <div class="project-pager" id="project-list" data-pager-root>
     {
       pages.map((list, p) => (
-        <div class="project-grid project-grid--compact" data-page-grid={p + 1} data-reveal-grid hidden={p > 0}>
+        <div class="project-grid project-grid--compact" data-count={list.length} data-page-grid={p + 1} data-reveal-grid hidden={p > 0}>
           {list.map((project, k) => (
             <ProjectCard project={project} index={p * PER_PAGE + k + 1} />
           ))}

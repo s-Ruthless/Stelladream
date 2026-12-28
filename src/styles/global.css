@@ -1664,6 +1664,104 @@ main > .section {
   min-height: 48px;
 }
 
+/* ---------- 精选项目 / 项目列表：按项目数量自适应布局 ---------- */
+
+/* 2 个项目：两列并排 */
+.project-grid--compact[data-count='2'],
+.page-projects .project-grid--compact[data-count='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* 3 个项目：三列等分 */
+.project-grid--compact[data-count='3'],
+.page-projects .project-grid--compact[data-count='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* 1 个项目：横向主推卡片，左图右文撑满内容宽度 */
+.project-grid--compact[data-count='1'],
+.page-projects .project-grid--compact[data-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.project-grid--compact[data-count='1'] .project-card,
+.page-projects .project-grid--compact[data-count='1'] .project-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.project-grid--compact[data-count='1'] .project-card .cover,
+.page-projects .project-grid--compact[data-count='1'] .project-card .cover,
+.page-projects .project-grid--compact[data-count='1'] .project-card.has-cover .cover {
+  aspect-ratio: auto;
+  height: 100%;
+  min-height: 336px;
+  padding: 0;
+  border-bottom: 0;
+  border-right: 1px solid color-mix(in srgb, var(--tone) 16%, var(--border));
+}
+
+.project-grid--compact[data-count='1'] .project-card .body,
+.page-projects .project-grid--compact[data-count='1'] .project-card .body {
+  justify-content: center;
+  gap: 14px;
+  padding: 34px 36px;
+}
+
+.project-grid--compact[data-count='1'] .project-card .card-title,
+.page-projects .project-grid--compact[data-count='1'] .project-card .card-title {
+  font-size: 1.6rem;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+
+.project-grid--compact[data-count='1'] .project-card .summary,
+.page-projects .project-grid--compact[data-count='1'] .project-card .summary {
+  font-size: 0.94rem;
+  line-height: 1.72;
+  -webkit-line-clamp: 3;
+}
+
+.project-grid--compact[data-count='1'] .project-card .card-actions,
+.page-projects .project-grid--compact[data-count='1'] .project-card .card-actions {
+  margin-top: 4px;
+  padding-top: 16px;
+}
+
+.project-grid--compact[data-count='1'] .project-card .card-link,
+.project-grid--compact[data-count='1'] .project-card .btn-github,
+.page-projects .project-grid--compact[data-count='1'] .project-card .card-link,
+.page-projects .project-grid--compact[data-count='1'] .project-card .btn-github {
+  min-height: 38px;
+  font-size: 0.84rem;
+}
+
+/* 2 / 3 个项目的封面高度：首页与项目页分别控制，避免卡片过高或过瘦 */
+.home-second .project-grid--compact[data-count='2'] .project-card .cover {
+  aspect-ratio: auto;
+  height: 200px;
+}
+
+.home-second .project-grid--compact[data-count='3'] .project-card .cover {
+  aspect-ratio: auto;
+  height: 156px;
+}
+
+.page-projects .project-grid--compact[data-count='2'] .project-card .cover,
+.page-projects .project-grid--compact[data-count='2'] .project-card.has-cover .cover {
+  aspect-ratio: auto;
+  height: 200px;
+}
+
+.page-projects .project-grid--compact[data-count='3'] .project-card .cover,
+.page-projects .project-grid--compact[data-count='3'] .project-card.has-cover .cover {
+  aspect-ratio: auto;
+  height: 164px;
+}
+
 /* ---------- page head ---------- */
 
 .page-head {
@@ -2477,6 +2575,51 @@ body:has(.hero) .to-top {
 
   .project-grid {
     grid-template-columns: 1fr;
+  }
+
+  .project-grid--compact[data-count='2'],
+  .project-grid--compact[data-count='3'],
+  .page-projects .project-grid--compact[data-count='2'],
+  .page-projects .project-grid--compact[data-count='3'] {
+    grid-template-columns: 1fr;
+  }
+
+  .project-grid--compact[data-count='1'] .project-card,
+  .page-projects .project-grid--compact[data-count='1'] .project-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-grid--compact[data-count='1'] .project-card .cover,
+  .page-projects .project-grid--compact[data-count='1'] .project-card .cover,
+  .page-projects .project-grid--compact[data-count='1'] .project-card.has-cover .cover {
+    aspect-ratio: 16 / 10;
+    height: auto;
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--tone) 16%, var(--border));
+  }
+
+  .project-grid--compact[data-count='1'] .project-card .body,
+  .page-projects .project-grid--compact[data-count='1'] .project-card .body {
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 20px 20px 22px;
+  }
+
+  .project-grid--compact[data-count='1'] .project-card .card-title,
+  .page-projects .project-grid--compact[data-count='1'] .project-card .card-title {
+    font-size: 1.24rem;
+  }
+
+  .home-second .project-grid--compact[data-count='2'] .project-card .cover,
+  .home-second .project-grid--compact[data-count='3'] .project-card .cover,
+  .page-projects .project-grid--compact[data-count='2'] .project-card .cover,
+  .page-projects .project-grid--compact[data-count='2'] .project-card.has-cover .cover,
+  .page-projects .project-grid--compact[data-count='3'] .project-card .cover,
+  .page-projects .project-grid--compact[data-count='3'] .project-card.has-cover .cover {
+    aspect-ratio: 16 / 9;
+    height: auto;
   }
 
   .article .prose .shot-grid {
