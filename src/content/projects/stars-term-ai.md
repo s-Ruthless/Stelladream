@@ -3,6 +3,7 @@ title: Stars TermAI
 summary: 面向运维场景的 Windows 智能终端工具，把 SSH 终端、主机监控、远程文件管理和 AI 运维助手整合在一个窗口里。
 date: 2026-12-01
 tags: ['Rust', 'GPUI', 'SSH', '桌面应用']
+cover: '/images/projects/stars-term-ai/cover.png'
 repo: 'https://github.com/s-Ruthless/Stars-TermAI'
 featured: true
 order: 1
@@ -13,6 +14,31 @@ order: 1
 Stars TermAI 是一款面向运维场景的 Windows 智能终端工具，把 SSH 终端、主机监控、远程文件管理和 AI 运维助手整合在一个窗口里，适合日常服务器巡检、故障排查和远程运维。
 
 项目基于 Rust 与 GPUI 构建原生 Windows 桌面界面，界面背后全部接入真实 SSH / PTY、SFTP、本地配置持久化、状态采集与 AI 调用，没有演示数据。当前版本 **1.0.1**，采用 MIT License 开源。
+
+## 界面预览
+
+<div class="shot-grid">
+  <figure class="shot shot--wide">
+    <img src="/images/projects/stars-term-ai/terminal.png" alt="Stars TermAI 多会话 SSH 终端界面" loading="lazy" width="1322" height="840" />
+    <figcaption>多会话 SSH 终端：主机分组列表、会话页签与真实终端交互</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="/images/projects/stars-term-ai/monitor.png" alt="Stars TermAI 状态监控界面" loading="lazy" width="1322" height="840" />
+    <figcaption>状态监控：实时查看 CPU、内存、磁盘、网络与高占用进程</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="/images/projects/stars-term-ai/ai-assistant.png" alt="Stars TermAI AI 运维助手界面" loading="lazy" width="1322" height="840" />
+    <figcaption>AI 运维助手：结合终端上下文给出排查建议并执行命令</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="/images/projects/stars-term-ai/new-connection.png" alt="Stars TermAI 新建连接弹窗" loading="lazy" width="1322" height="840" />
+    <figcaption>新建连接：主机地址、端口、账户密码与分组配置</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="/images/projects/stars-term-ai/settings.png" alt="Stars TermAI 设置界面" loading="lazy" width="1322" height="840" />
+    <figcaption>设置：主题模式、强调色与界面外观即时生效</figcaption>
+  </figure>
+</div>
 
 ## 核心功能
 

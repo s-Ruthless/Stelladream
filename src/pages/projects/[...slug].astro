@@ -19,7 +19,8 @@ const { project } = Astro.props;
 const { title, summary, tags, repo, demo, date } = project.data;
 const repoUrl = repo ?? site.links.github;
 const year = date.getFullYear();
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 ---
 
 <BaseLayout title={title} description={summary}>
@@ -61,6 +62,22 @@ const { Content } = await render(project);
       </div>
 
       <aside class="detail-aside" aria-label="项目信息">
+        {
+          toc.length > 0 && (
+            <nav class="aside-block aside-toc" aria-label="文章目录">
+              <span class="aside-k">目录</span>
+              <ol class="toc-list">
+                {toc.map((heading) => (
+                  <li class={`toc-item toc-item--d${heading.depth}`}>
+                    <a class="toc-link" href={`#${heading.slug}`}>
+                      {heading.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
         <div class="aside-block">
           <span class="aside-k">年份</span>
           <span class="aside-v">{year}</span>
@@ -90,3 +107,72 @@ const { Content } = await render(project);
     </div>
   </article>
 </BaseLayout>
+
+<script>
+  let tocStop: (() => void) | null = null;
+
+  const initToc = () => {
+    tocStop?.();
+    tocStop = null;
+
+    const nav = document.querySelector<HTMLElement>('.aside-toc');
+    if (!nav) return;
+
+    const items = Array.from(nav.querySelectorAll<HTMLAnchorElement>('.toc-link'))
+      .map((link) => {
+        const id = decodeURIComponent(link.hash.slice(1));
+        const target = document.getElementById(id);
+        return target ? { link, target } : null;
+      })
+      .filter((item): item is { link: HTMLAnchorElement; target: HTMLElement } => item !== null);
+    if (items.length === 0) return;
+
+    const list = nav.querySelector<HTMLElement>('.toc-list');
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      let active = items[0];
+      for (const item of items) {
+        if (item.target.getBoundingClientRect().top <= 150) active = item;
+        else break;
+      }
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom && items[items.length - 1].target.getBoundingClientRect().top <= 180) {
+        active = items[items.length - 1];
+      }
+
+      for (const item of items) {
+        if (item === active) item.link.setAttribute('aria-current', 'true');
+        else item.link.removeAttribute('aria-current');
+      }
+
+      if (list && list.scrollHeight > list.clientHeight) {
+        const listRect = list.getBoundingClientRect();
+        const linkRect = active.link.getBoundingClientRect();
+        if (linkRect.top < listRect.top) list.scrollTop -= listRect.top - linkRect.top + 8;
+        else if (linkRect.bottom > listRect.bottom) list.scrollTop += linkRect.bottom - listRect.bottom + 8;
+      }
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+
+    tocStop = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+    document.addEventListener('astro:before-swap', () => tocStop?.(), { once: true });
+  };
+
+  document.addEventListener('astro:page-load', initToc);
+  if (document.readyState !== 'loading') initToc();
+  else document.addEventListener('DOMContentLoaded', initToc);
+</script>

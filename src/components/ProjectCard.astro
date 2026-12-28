@@ -16,7 +16,7 @@ const tones = ['blue', 'teal', 'amber', 'rose'];
 const tone = tones[(Number(indexText) - 1 + tones.length) % tones.length];
 ---
 
-<article class="project-card" data-tone={tone} data-reveal-item>
+<article class:list={['project-card', { 'has-cover': !!cover }]} data-tone={tone} data-reveal-item>
   <a class="cover" href={`/projects/${project.id}`} aria-label={`查看 ${title} 详情`}>
     <span class="cover-index" aria-hidden="true">{indexText}</span>
     <span class="cover-year" aria-hidden="true">{year}</span>
@@ -33,11 +33,18 @@ const tone = tones[(Number(indexText) - 1 + tones.length) % tones.length];
         </svg>
       )
     }
-    {cover && <img src={cover} alt={`${title} 截图`} loading="lazy" />}
-    <h3 class="cover-mark">{title}</h3>
+    {cover && <img src={cover} alt={`${title} 界面截图`} loading="lazy" />}
+    {!cover && <h3 class="cover-mark">{title}</h3>}
   </a>
 
   <div class="body">
+    {
+      cover && (
+        <h3 class="card-title">
+          <a href={`/projects/${project.id}`}>{title}</a>
+        </h3>
+      )
+    }
     <p class="summary">{summary}</p>
 
     {
