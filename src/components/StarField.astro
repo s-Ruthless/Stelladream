@@ -1,0 +1,624 @@
+<canvas id="starfield" class="starfield" aria-hidden="true" transition:persist="starfield"></canvas>
+
+<script>
+  type Star = {
+    x: number;
+    y: number;
+    r: number;
+    depth: number;
+    alpha: number;
+    speed: number;
+    phase: number;
+    vx: number;
+    vy: number;
+    warm: boolean;
+  };
+
+  type Shooter = {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    life: number;
+    maxLife: number;
+    len: number;
+    warm: boolean;
+  };
+
+  type Spark = {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    life: number;
+    maxLife: number;
+    r: number;
+    warm: boolean;
+  };
+
+  /* ---------- 银河带密度场：与离线脚本 gen-nebula.mjs 同一套算法，搬到浏览器里每次刷新随机生成 ---------- */
+
+  const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const lerpN = (a: number, b: number, t: number) => a + (b - a) * t;
+  const smoothN = (t: number) => t * t * (3 - 2 * t);
+  const sstep = (a: number, b: number, x: number) => {
+    const t = clamp01((x - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  };
+  const hash2 = (ix: number, iy: number, seed: number) => {
+    let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ Math.imul(seed, 2246822519);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  };
+  const noise2 = (x: number, y: number, seed: number) => {
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const fx = smoothN(x - ix), fy = smoothN(y - iy);
+    const a = hash2(ix, iy, seed), b = hash2(ix + 1, iy, seed);
+    const c = hash2(ix, iy + 1, seed), d = hash2(ix + 1, iy + 1, seed);
+    return lerpN(lerpN(a, b, fx), lerpN(c, d, fx), fy);
+  };
+  const fbm2 = (x: number, y: number, oct: number, seed: number) => {
+    let sum = 0, amp = 0.5, norm = 0;
+    for (let i = 0; i < oct; i++) {
+      sum += amp * noise2(x, y, seed + i * 17);
+      norm += amp;
+      x = x * 2.03 + 1.7;
+      y = y * 2.03 - 1.3;
+      amp *= 0.5;
+    }
+    return sum / norm;
+  };
+  const mulberry32 = (seed: number) => {
+    let s = seed >>> 0;
+    return () => {
+      s = (s + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+
+  const GALAXY_THETA = -0.46;
+  const GALAXY_CA = Math.cos(GALAXY_THETA);
+  const GALAXY_SA = Math.sin(GALAXY_THETA);
+
+  // 归一化坐标（px∈±aspect/2，py∈±0.5）→ 星点密度与星带强度
+  const galaxyField = (px: number, py: number) => {
+    const w1 = fbm2(px * 0.9 + 3.1, py * 0.9 + 7.7, 3, 11) - 0.5;
+    const w2 = fbm2(px * 0.9 - 4.2, py * 0.9 + 2.3, 3, 23) - 0.5;
+    const rx = px + w1 * 0.26, ry = py + w2 * 0.26;
+    const along = GALAXY_CA * px + GALAXY_SA * py;
+    let b = -GALAXY_SA * px + GALAXY_CA * py;
+    b += 0.04 * Math.sin(along * 1.0 + 0.4) + w1 * 0.07;
+    const w = 0.085 + 0.03 * Math.exp(-Math.pow(along / 0.9, 2));
+    const bandCore = Math.exp(-(b * b) / (2 * w * w));
+    const bandHalo = Math.exp(-(b * b) / (2 * (w * 2.6) ** 2));
+    const band = clamp01(bandCore * 0.7 + bandHalo * 0.3);
+    const c1 = fbm2(rx * 1.6 + 1.3, ry * 1.6 - 2.1, 5, 31);
+    const c2 = fbm2(rx * 3.9 - 3.2, ry * 3.9 + 5.4, 4, 47);
+    const clump = 0.32 + 0.68 * sstep(0.28, 0.8, c1);
+    const grain = 0.72 + 0.42 * c2;
+    const riftCenter = 0.04 * Math.sin(along * 2.7 + 0.8) + 0.014 * Math.sin(along * 7.3 + 1.1) + w1 * 0.06;
+    const riftW = 0.018 + 0.022 * sstep(0.3, 0.7, c2);
+    const riftNoise = sstep(0.28, 0.72, fbm2(rx * 2.1, ry * 2.1, 4, 83));
+    const rift = Math.exp(-Math.pow((b - riftCenter) / riftW, 2)) * (0.25 + 0.75 * riftNoise);
+    const dust2 = sstep(0.55, 0.82, 1 - Math.abs(fbm2(rx * 2.4 + 4, ry * 2.4 + 9, 3, 91) * 2 - 1)) * 0.5;
+    const absorb = clamp01(rift * 0.82 + dust2 * 0.3);
+    const cloud2 = sstep(0.56, 0.82, fbm2(rx * 1.8 - 6.1, ry * 1.8 + 3.3, 4, 71)) * 0.16;
+    const lane = clamp01(band * clump * grain * (1 - absorb) + cloud2 * (1 - absorb * 0.6));
+    // 靠近画布边缘淡出，避免星带被截成贯穿画面的直线边界
+    const edgeFade = sstep(0.56, 0.3, Math.abs(py)) * sstep(0.95, 0.55, Math.abs(px));
+    return { density: clamp01(0.012 + lane * 0.988) * edgeFade, lane: lane * edgeFade };
+  };
+
+  const bootStarfield = () => {
+    const canvas = document.getElementById('starfield') as HTMLCanvasElement | null;
+    if (!canvas || canvas.dataset.starReady === '1') return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    canvas.dataset.starReady = '1';
+
+    // 清理上一实例绑定的全局监听（画布被换成新节点时重新初始化）
+    const w = window as unknown as { __sdStarAbort?: AbortController };
+    w.__sdStarAbort?.abort();
+    const ac = new AbortController();
+    const { signal } = ac;
+    w.__sdStarAbort = ac;
+
+    const root = document.documentElement;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let stars: Star[] = [];
+    let shooters: Shooter[] = [];
+    let sparks: Spark[] = [];
+    let raf = 0;
+    let last = 0;
+    let nextShootAt = 0;
+    let theme: 'dark' | 'light' = root.dataset.theme === 'light' ? 'light' : 'dark';
+    const pointer = { x: 0.5, y: 0.5 };
+    const parallax = { x: 0, y: 0 };
+
+    const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+    // 每次刷新换一个随机种子：银河带里的星与四角散星的位置都会重新排布
+    const seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+    let backdrops: Partial<Record<'dark' | 'light', HTMLCanvasElement>> = {};
+
+    // 把静态星点层一次性画到离屏画布，之后每帧只 drawImage 一次，几乎不增加开销
+    const buildBackdrop = (th: 'dark' | 'light') => {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(width * dpr));
+      c.height = Math.max(1, Math.round(height * dpr));
+      const g = c.getContext('2d');
+      if (!g) return c;
+      g.scale(dpr, dpr);
+      const rnd = mulberry32((seed + (th === 'dark' ? 101 : 211)) >>> 0);
+      const aspect = width / Math.max(1, height);
+
+      const dot = (x: number, y: number, r: number, rgb: [number, number, number], a: number) => {
+        g.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${Math.min(1, a).toFixed(3)})`;
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fill();
+      };
+      const glint = (x: number, y: number, rgb: [number, number, number], a: number) => {
+        const alpha = Math.min(1, a);
+        const halo = g.createRadialGradient(x, y, 0, x, y, 6);
+        halo.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.3 * alpha).toFixed(3)})`);
+        halo.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+        g.fillStyle = halo;
+        g.beginPath();
+        g.arc(x, y, 6, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.5 * alpha).toFixed(3)})`;
+        g.lineWidth = 0.7;
+        g.beginPath();
+        g.moveTo(x - 5, y);
+        g.lineTo(x + 5, y);
+        g.moveTo(x, y - 5);
+        g.lineTo(x, y + 5);
+        g.stroke();
+        dot(x, y, 1.05, rgb, alpha);
+      };
+      const darkRgb = (): [number, number, number] => {
+        const k = rnd();
+        if (k < 0.04) return [255, 236, 214]; // 暖白
+        if (k < 0.2) return [176, 204, 255]; // 蓝白
+        return [228, 234, 255]; // 冷白
+      };
+      const lightRgb = (): [number, number, number] => (rnd() < 0.14 ? [13, 148, 136] : [47, 92, 246]);
+
+      // 沿星带密度场拒绝采样
+      const sampleBand = (target: number, place: (x: number, y: number) => void) => {
+        let placed = 0;
+        let tries = 0;
+        while (placed < target && tries < 400000) {
+          tries++;
+          const x = rnd() * width;
+          const y = rnd() * height;
+          const px = (x / width - 0.5) * aspect;
+          const py = y / height - 0.5;
+          if (rnd() > galaxyField(px, py).density) continue;
+          placed++;
+          place(x, y);
+        }
+      };
+
+      if (th === 'dark') {
+        // 银河带星点
+        sampleBand(1400, (x, y) => {
+          if (rnd() > 0.9992) {
+            glint(x, y, darkRgb(), 1.15 + rnd() * 0.55);
+          } else {
+            dot(x, y, 0.44 + rnd() * 0.3, darkRgb(), 0.2 + Math.pow(rnd(), 3) * 0.62);
+          }
+        });
+        // 星带外的散星：用低频噪声聚成疏密不一的星野，填满对角线两侧
+        let scattered = 0;
+        let sTries = 0;
+        while (scattered < 900 && sTries < 300000) {
+          sTries++;
+          const x = rnd() * width;
+          const y = rnd() * height;
+          const px = (x / width - 0.5) * aspect;
+          const py = y / height - 0.5;
+          const n = fbm2(px * 2.2 + 11.3, py * 2.2 - 4.7, 4, 131);
+          const prob = (1 - Math.min(1, galaxyField(px, py).lane * 1.6)) * (0.3 + 0.85 * sstep(0.3, 0.75, n));
+          if (rnd() > prob) continue;
+          scattered++;
+          dot(x, y, 0.5 + rnd() * 0.26, darkRgb(), 0.22 + Math.pow(rnd(), 3) * 0.5);
+        }
+        // 少量带星芒的亮星
+        for (let i = 0; i < 8; i++) {
+          glint(rnd() * width, rnd() * height, darkRgb(), 0.95 + rnd() * 0.55);
+        }
+      } else {
+        sampleBand(150, (x, y) => {
+          dot(x, y, 0.5 + rnd() * 0.22, lightRgb(), 0.42 + Math.pow(rnd(), 2) * 0.42);
+        });
+        let scattered = 0;
+        let sTries = 0;
+        while (scattered < 60 && sTries < 50000) {
+          sTries++;
+          const x = rnd() * width;
+          const y = rnd() * height;
+          const px = (x / width - 0.5) * aspect;
+          const py = y / height - 0.5;
+          if (rnd() < Math.min(1, galaxyField(px, py).lane * 1.6)) continue;
+          scattered++;
+          dot(x, y, 0.48 + rnd() * 0.2, lightRgb(), 0.22 + rnd() * 0.16);
+        }
+      }
+      return c;
+    };
+
+    const getBackdrop = (th: 'dark' | 'light') => {
+      if (!backdrops[th]) backdrops[th] = buildBackdrop(th);
+      return backdrops[th] as HTMLCanvasElement;
+    };
+
+
+    const buildStars = () => {
+      // 背景底图已有星点，这里只保留少量闪烁星，画面保持安静
+      const count = Math.max(24, Math.min(56, Math.round((width * height) / 36000)));
+      stars = Array.from({ length: count }, () => {
+        const depth = Math.random();
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 0.35 + depth * 1.35,
+          depth,
+          alpha: rand(0.35, 0.95),
+          speed: rand(0.4, 1.5),
+          phase: Math.random() * Math.PI * 2,
+          vx: rand(1.5, 6) * (0.35 + depth),
+          vy: -rand(0.6, 2.4) * (0.35 + depth),
+          warm: Math.random() < 0.12,
+        };
+      });
+    };
+
+    const resize = () => {
+      // 星空是柔和的点阵，1.5x 采样足够清晰；限制像素量可明显降低每帧 clear/draw 与合成开销
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      backdrops = {};
+      buildStars();
+      if (reduced) renderStatic();
+    };
+
+    const starColor = (star: Star, alpha: number) => {
+      if (theme === 'light') {
+        return star.warm
+          ? `rgba(100, 116, 139, ${alpha * 0.42})`
+          : `rgba(47, 92, 246, ${alpha * 0.46})`;
+      }
+      return star.warm
+        ? `rgba(255, 211, 107, ${alpha})`
+        : `rgba(216, 228, 255, ${alpha})`;
+    };
+
+    const drawStars = (t: number) => {
+      for (const s of stars) {
+        const tw = 0.6 + 0.4 * Math.sin(t * s.speed + s.phase);
+        const alpha = Math.min(1, s.alpha * tw);
+        const x = s.x + parallax.x * (0.25 + s.depth * 1.4);
+        const y = s.y + parallax.y * (0.25 + s.depth * 1.4);
+
+        ctx.beginPath();
+        ctx.fillStyle = starColor(s, alpha);
+        ctx.arc(x, y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // soft halo for the nearest stars
+        if (s.depth > 0.93) {
+          ctx.beginPath();
+          ctx.fillStyle = starColor(s, alpha * 0.12);
+          ctx.arc(x, y, s.r * 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    };
+
+    // 流星配色：浅色模式用钴蓝为主、偶尔青绿点缀；暗色模式用冷白蓝 + 少量暖金
+    const cometPalette = (warm: boolean) => {
+      if (theme === 'light') {
+        return warm
+          ? { head: '13, 148, 136', mid: '45, 190, 175', glow: '94, 234, 212' }
+          : { head: '37, 92, 246', mid: '110, 152, 255', glow: '165, 190, 255' };
+      }
+      return warm
+        ? { head: '255, 244, 214', mid: '255, 205, 120', glow: '255, 190, 90' }
+        : { head: '255, 255, 255', mid: '170, 205, 255', glow: '130, 175, 255' };
+    };
+
+    const createShooter = (now: number, dir: number) => {
+      const angle = rand(0.52, 0.86); // 向下倾斜角度
+      const speed = rand(0.55, 1.0); // px/ms
+      const vx = Math.cos(angle) * speed * dir;
+      const vy = Math.sin(angle) * speed;
+      const startX = dir > 0 ? rand(0.02, 0.52) * width : rand(0.48, 0.98) * width;
+      const startY = rand(-0.14, 0.22) * height;
+      const maxLife = rand(700, 1150) * (Math.random() < 0.14 ? 1.35 : 1);
+      const big = Math.random() < 0.14;
+      shooters.push({
+        x: startX,
+        y: startY,
+        vx,
+        vy,
+        life: 0,
+        maxLife,
+        len: big ? rand(290, 360) : rand(160, 260),
+        warm: Math.random() < (theme === 'light' ? 0.2 : 0.24),
+      });
+      nextShootAt = now + rand(1800, 4200);
+    };
+
+    const drawShooters = (now: number, dt: number) => {
+      if (now > nextShootAt && shooters.length < 2 && width > 0 && height > 0) {
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        createShooter(now, dir);
+        // 偶尔来一组双流星，层次更丰富
+        if (shooters.length < 2 && Math.random() < 0.12) createShooter(now + 180, dir);
+      }
+
+      for (const sh of shooters) {
+        const p = Math.min(1, Math.max(0, sh.life / sh.maxLife));
+        // 快速淡入、巡航后柔和收尾
+        const fadeIn = Math.min(1, p / 0.1);
+        const fadeOut = p > 0.55 ? Math.max(0, 1 - (p - 0.55) / 0.45) : 1;
+        const fade = fadeIn * fadeOut;
+        if (fade <= 0.005) continue;
+
+        const pal = cometPalette(sh.warm);
+        const mag = Math.hypot(sh.vx, sh.vy) || 1;
+        const ux = sh.vx / mag;
+        const uy = sh.vy / mag;
+        const nx = -uy;
+        const ny = ux;
+        const tailX = sh.x - ux * sh.len;
+        const tailY = sh.y - uy * sh.len;
+
+        // 外层柔光（宽而淡）
+        const glow = ctx.createLinearGradient(sh.x, sh.y, tailX, tailY);
+        glow.addColorStop(0, `rgba(${pal.glow}, ${(theme === 'light' ? 0.34 : 0.3) * fade})`);
+        glow.addColorStop(0.5, `rgba(${pal.glow}, ${0.1 * fade})`);
+        glow.addColorStop(1, `rgba(${pal.glow}, 0)`);
+        ctx.beginPath();
+        ctx.strokeStyle = glow;
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.moveTo(sh.x, sh.y);
+        ctx.lineTo(tailX, tailY);
+        ctx.stroke();
+
+        // 锥形彗尾：头部略宽、尾部收尖
+        const grad = ctx.createLinearGradient(sh.x, sh.y, tailX, tailY);
+        grad.addColorStop(0, `rgba(${pal.head}, ${fade})`);
+        grad.addColorStop(0.22, `rgba(${pal.mid}, ${0.78 * fade})`);
+        grad.addColorStop(0.58, `rgba(${pal.mid}, ${0.28 * fade})`);
+        grad.addColorStop(1, `rgba(${pal.mid}, 0)`);
+        const halfW = theme === 'light' ? 2.5 : 1.9;
+        ctx.beginPath();
+        ctx.fillStyle = grad;
+        ctx.moveTo(sh.x + nx * halfW, sh.y + ny * halfW);
+        ctx.lineTo(tailX, tailY);
+        ctx.lineTo(sh.x - nx * halfW, sh.y - ny * halfW);
+        ctx.closePath();
+        ctx.fill();
+
+        // 头部光晕 + 亮核
+        const halo = ctx.createRadialGradient(sh.x, sh.y, 0, sh.x, sh.y, 16);
+        halo.addColorStop(0, `rgba(${pal.glow}, ${(theme === 'light' ? 0.62 : 0.56) * fade})`);
+        halo.addColorStop(0.45, `rgba(${pal.glow}, ${0.2 * fade})`);
+        halo.addColorStop(1, `rgba(${pal.glow}, 0)`);
+        ctx.beginPath();
+        ctx.fillStyle = halo;
+        ctx.arc(sh.x, sh.y, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(${pal.head}, ${fade})`;
+        ctx.arc(sh.x, sh.y, theme === 'light' ? 2.7 : 2.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 头部十字星芒
+        ctx.strokeStyle = `rgba(${pal.head}, ${0.7 * fade})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(sh.x + nx * 9, sh.y + ny * 9);
+        ctx.lineTo(sh.x - nx * 9, sh.y - ny * 9);
+        ctx.moveTo(sh.x + ux * 6, sh.y + uy * 6);
+        ctx.lineTo(sh.x - ux * 6, sh.y - uy * 6);
+        ctx.stroke();
+
+        // 洒落星尘：飞行途中沿头部随机掉落细碎光点
+        if (dt > 0 && sparks.length < 120 && Math.random() < (dt / 1000) * 38) {
+          sparks.push({
+            x: sh.x - ux * rand(2, 10) + rand(-3, 3),
+            y: sh.y - uy * rand(2, 10) + rand(-3, 3),
+            vx: -ux * rand(0.015, 0.05) + rand(-0.02, 0.02),
+            vy: -uy * rand(0.015, 0.05) + rand(-0.02, 0.02),
+            life: 0,
+            maxLife: rand(380, 760),
+            r: rand(0.6, 1.4),
+            warm: sh.warm,
+          });
+        }
+      }
+    };
+
+    const spawnBurst = (cx: number, cy: number) => {
+      if (sparks.length > 140) return;
+      const count = 10;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + rand(-0.35, 0.35);
+        const speed = rand(0.08, 0.3);
+        sparks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 0,
+          maxLife: rand(450, 800),
+          r: rand(0.9, 2),
+          warm: Math.random() < 0.25,
+        });
+      }
+    };
+
+    const sparkColor = (warm: boolean, alpha: number) => {
+      if (theme === 'light') {
+        return warm ? `rgba(100, 116, 139, ${alpha * 0.55})` : `rgba(47, 92, 246, ${alpha * 0.65})`;
+      }
+      return warm ? `rgba(255, 211, 107, ${alpha})` : `rgba(226, 236, 255, ${alpha})`;
+    };
+
+    const drawSparks = (dt: number) => {
+      for (const sp of sparks) {
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vx *= 0.996;
+        sp.vy *= 0.996;
+        sp.life += dt;
+        const remain = Math.max(0, 1 - sp.life / sp.maxLife);
+        const alpha = remain * remain;
+
+        ctx.beginPath();
+        ctx.fillStyle = sparkColor(sp.warm, alpha);
+        ctx.arc(sp.x, sp.y, sp.r * (0.5 + remain * 0.5), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      sparks = sparks.filter((sp) => sp.life < sp.maxLife);
+    };
+
+    const frame = (now: number) => {
+      const dt = Math.min(now - last || 16.7, 50);
+      last = now;
+
+      const tx = (pointer.x - 0.5) * 20;
+      const ty = (pointer.y - 0.5) * 12;
+      parallax.x += (tx - parallax.x) * 0.045;
+      parallax.y += (ty - parallax.y) * 0.045;
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(getBackdrop(theme), 0, 0, width, height);
+
+      const t = now / 1000;
+      for (const s of stars) {
+        s.x += (s.vx * dt) / 1000;
+        s.y += (s.vy * dt) / 1000;
+        if (s.x > width + 6) s.x = -6;
+        else if (s.x < -6) s.x = width + 6;
+        if (s.y < -6) s.y = height + 6;
+        else if (s.y > height + 6) s.y = -6;
+      }
+
+      drawStars(t);
+
+      for (const sh of shooters) {
+        sh.x += sh.vx * dt; // vx/vy are in px per ms
+        sh.y += sh.vy * dt;
+        sh.life += dt;
+      }
+      shooters = shooters.filter((sh) => sh.life < sh.maxLife);
+      drawShooters(now, dt);
+      drawSparks(dt);
+
+      raf = requestAnimationFrame(frame);
+    };
+
+    const renderStatic = () => {
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(getBackdrop(theme), 0, 0, width, height);
+      drawStars(0);
+    };
+
+    const start = () => {
+      if (reduced) {
+        renderStatic();
+        return;
+      }
+      last = performance.now();
+      nextShootAt = last + 700;
+      raf = requestAnimationFrame(frame);
+    };
+
+    const stop = () => cancelAnimationFrame(raf);
+
+    // theme changes
+    const themeObserver = new MutationObserver(() => {
+      theme = root.dataset.theme === 'light' ? 'light' : 'dark';
+      if (reduced) renderStatic();
+    });
+    themeObserver.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    signal.addEventListener('abort', () => themeObserver.disconnect());
+
+    // pointer parallax
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        pointer.x = e.clientX / Math.max(1, width);
+        pointer.y = e.clientY / Math.max(1, height);
+      },
+      { passive: true, signal },
+    );
+
+    // click / tap → star dust burst
+    window.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (!reduced) spawnBurst(e.clientX, e.clientY);
+      },
+      { passive: true, signal },
+    );
+
+    // resize (debounced)
+    let resizeTimer = 0;
+    window.addEventListener(
+      'resize',
+      () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+          resize();
+          if (!reduced) {
+            stop();
+            last = performance.now();
+            raf = requestAnimationFrame(frame);
+          }
+        }, 150);
+      },
+      { signal },
+    );
+
+    // pause when tab is hidden
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        if (reduced) return;
+        if (document.hidden) {
+          stop();
+        } else {
+          last = performance.now();
+          raf = requestAnimationFrame(frame);
+        }
+      },
+      { signal },
+    );
+
+    resize();
+    start();
+  };
+
+  bootStarfield();
+  document.addEventListener('astro:page-load', bootStarfield);
+</script>

@@ -1,0 +1,64 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import StarField from '../components/StarField.astro';
+import { site } from '../data/site';
+import '../styles/global.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  pageClass?: string;
+  footer?: boolean;
+}
+
+const {
+  title = site.title,
+  description = site.description,
+  pageClass = '',
+  footer = true,
+} = Astro.props;
+
+const fullTitle = title.includes(site.nameZh) ? title : `${title} · ${site.name}`;
+---
+
+<!doctype html>
+<html lang={site.lang} data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#f5f6f8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+    <ClientRouter />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+        try {
+          const saved = localStorage.getItem('stelladream-theme');
+          if (saved === 'light' || saved === 'dark') {
+            root.dataset.theme = saved;
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body class={pageClass}>
+    <StarField />
+    <Header />
+    <main>
+      <slot />
+    </main>
+    {footer && <Footer />}
+  </body>
+</html>
+
+<script>
+  import '../scripts/motion';
+  import '../scripts/card-tones';
+</script>

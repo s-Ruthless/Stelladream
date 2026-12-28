@@ -1,0 +1,137 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { site } from '../../data/site';
+
+const PER_PAGE = 8;
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order || b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const pageCount = Math.max(1, Math.ceil(projects.length / PER_PAGE));
+const pages = Array.from({ length: pageCount }, (_, p) => projects.slice(p * PER_PAGE, (p + 1) * PER_PAGE));
+---
+
+<BaseLayout title={site.projectsPage.title} description={site.projectsPage.description} pageClass="page-projects">
+  <section class="page-head page-head--projects" data-reveal>
+    <div>
+      <span class="eyebrow">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2c.6 5.2 3.8 8.4 9 9-5.2.6-8.4 3.8-9 9-.6-5.2-3.8-8.4-9-9 5.2-.6 8.4-3.8 9-9Z" />
+        </svg>
+        {site.projectsPage.eyebrow}
+      </span>
+      <h1>{site.projectsPage.title}</h1>
+    </div>
+    <p>{site.projectsPage.description}</p>
+  </section>
+
+  <div class="project-pager" id="project-list" data-pager-root>
+    {
+      pages.map((list, p) => (
+        <div class="project-grid project-grid--compact" data-page-grid={p + 1} data-reveal-grid hidden={p > 0}>
+          {list.map((project, k) => (
+            <ProjectCard project={project} index={p * PER_PAGE + k + 1} />
+          ))}
+        </div>
+      ))
+    }
+
+    {
+      pageCount > 1 && (
+        <nav class="pager" data-pager aria-label="项目分页">
+          <p class="pager-info" data-pager-info>
+            第 1 / {pageCount} 页 · 共 {projects.length} 个项目
+          </p>
+          <div class="pager-controls">
+            <button type="button" class="pager-btn pager-arrow" data-pager-prev aria-label="上一页" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 6l-6 6 6 6" />
+              </svg>
+            </button>
+            {Array.from({ length: pageCount }, (_, i) => (
+              <button type="button" class="pager-btn" data-pager-num={i + 1} aria-label={`第 ${i + 1} 页`} aria-current={i === 0 ? 'page' : undefined}>
+                {i + 1}
+              </button>
+            ))}
+            <button type="button" class="pager-btn pager-arrow" data-pager-next aria-label="下一页" disabled={pageCount <= 1}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+        </nav>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  const initPager = () => {
+    const root = document.querySelector<HTMLElement>('[data-pager-root]');
+    if (!root || root.dataset.pagerReady === '1') return;
+    const grids = Array.from(root.querySelectorAll<HTMLElement>('[data-page-grid]'));
+    const total = grids.length;
+    if (total <= 1) return;
+    root.dataset.pagerReady = '1';
+
+    const nav = root.querySelector<HTMLElement>('[data-pager]');
+    const info = root.querySelector<HTMLElement>('[data-pager-info]');
+    const prev = root.querySelector<HTMLButtonElement>('[data-pager-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-pager-next]');
+    const nums = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pager-num]'));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const totalCount = root.querySelectorAll('[data-reveal-item]').length;
+    let current = 1;
+
+    const render = (page: number, scroll = false) => {
+      current = Math.max(1, Math.min(total, page));
+      for (const grid of grids) {
+        const active = Number(grid.dataset.pageGrid) === current;
+        grid.hidden = !active;
+        if (active) grid.dataset.pageEnter = '1';
+      }
+      for (const btn of nums) {
+        const active = Number(btn.dataset.pagerNum) === current;
+        if (active) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+      }
+      if (prev) prev.disabled = current === 1;
+      if (next) next.disabled = current === total;
+      if (info) info.textContent = `第 ${current} / ${total} 页 · 共 ${totalCount} 个项目`;
+      const url = new URL(window.location.href);
+      if (current === 1) url.searchParams.delete('page');
+      else url.searchParams.set('page', String(current));
+      window.history.replaceState(null, '', url);
+      if (scroll) {
+        const top = root.getBoundingClientRect().top + window.scrollY - 104;
+        window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+      }
+    };
+
+    for (const btn of nums) {
+      btn.addEventListener('click', () => {
+        const target = Number(btn.dataset.pagerNum);
+        if (target === current) return;
+        render(target, true);
+      });
+    }
+    prev?.addEventListener('click', () => {
+      if (current > 1) render(current - 1, true);
+    });
+    next?.addEventListener('click', () => {
+      if (current < total) render(current + 1, true);
+    });
+    nav?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' && current > 1) render(current - 1, true);
+      if (e.key === 'ArrowRight' && current < total) render(current + 1, true);
+    });
+
+    const initial = Number(new URLSearchParams(window.location.search).get('page') || '1');
+    if (initial > 1) render(initial, false);
+  };
+
+  document.addEventListener('astro:page-load', initPager);
+  if (document.readyState !== 'loading') initPager();
+</script>

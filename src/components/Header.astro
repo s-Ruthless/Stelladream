@@ -1,0 +1,327 @@
+---
+import { site } from '../data/site';
+
+const path = Astro.url.pathname;
+const links = site.nav;
+
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+---
+
+<header class="site-header" id="site-header" transition:persist="site-header">
+  <span class="scroll-progress" id="scroll-progress" aria-hidden="true"></span>
+
+  <div class="inner">
+    <a class="brand" href="/" aria-label={`${site.name} 首页`}>
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M12 2c.6 5.2 3.8 8.4 9 9-5.2.6-8.4 3.8-9 9-.6-5.2-3.8-8.4-9-9 5.2-.6 8.4-3.8 9-9Z"
+          fill="currentColor"></path>
+      </svg>
+      <span>{site.name}</span>
+    </a>
+
+    <nav class="nav" aria-label="主导航">
+      {
+        links.map((link) => (
+          <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+            {link.label}
+          </a>
+        ))
+      }
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换到暗色模式" title="切换到暗色模式" aria-pressed="false">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"></path>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+        </svg>
+      </button>
+    </nav>
+  </div>
+
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部" title="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5M6 11l6-6 6 6"></path>
+    </svg>
+  </button>
+</header>
+
+<script>
+  import { animate, scroll } from 'motion';
+
+  const root = document.documentElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const THEME_KEY = 'stelladream-theme';
+
+  const savedTheme = (): 'light' | 'dark' => {
+    try {
+      return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  };
+
+  const applyTheme = (theme: 'light' | 'dark', persist = false) => {
+    root.dataset.theme = theme;
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, theme);
+      } catch {}
+    }
+    const btn = document.getElementById('theme-toggle');
+    if (btn) {
+      const label = theme === 'light' ? '切换到暗色模式' : '切换到亮色模式';
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+      btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+    }
+  };
+
+  /*
+   * ClientRouter 切换页面时会用新页面的 <html> 属性覆盖当前节点，
+   * 这里在 DOM 交换完成后立刻按本地存储恢复主题与 js 标记。
+   */
+  const syncRoot = () => {
+    root.classList.add('js');
+    applyTheme(savedTheme());
+  };
+  syncRoot();
+  document.addEventListener('astro:after-swap', syncRoot);
+
+  /*
+   * 顶部 Header 用 transition:persist 常驻，ClientRouter 切换页面时不会替换它，
+   * 所以导航高亮（aria-current）必须在每次路由变化后按当前 pathname 重新计算。
+   */
+  const syncNav = () => {
+    const normalize = (value: string) => {
+      const clean = value.split(/[?#]/)[0].replace(/\/+$/, '');
+      return clean === '' ? '/' : clean;
+    };
+    const path = normalize(location.pathname);
+    document.querySelectorAll<HTMLAnchorElement>('.nav a[href]').forEach((link) => {
+      const href = normalize(link.getAttribute('href') || '/');
+      const active = href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  syncNav();
+  document.addEventListener('astro:after-swap', syncNav);
+  document.addEventListener('astro:page-load', syncNav);
+  window.addEventListener('popstate', syncNav);
+
+  declare global {
+    interface Window {
+      __sdHeaderBound?: boolean;
+    }
+  }
+
+  /*
+   * ClientRouter 导航后脚本可能被再次执行。事件只绑定一次，并统一走
+   * 事件委托，避免同一按钮挂上多个监听导致点一次切两次（看起来像没反应）。
+   */
+  if (!window.__sdHeaderBound) {
+    window.__sdHeaderBound = true;
+
+    let boundBar: HTMLElement | null = null;
+    const bindProgress = () => {
+      const bar = document.getElementById('scroll-progress');
+      if (bar && bar !== boundBar && !reduced) {
+        boundBar = bar;
+        scroll(animate(bar, { scaleX: [0, 1] }, { ease: (t) => t }));
+      }
+    };
+    bindProgress();
+    document.addEventListener('astro:page-load', bindProgress);
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      document.getElementById('site-header')?.classList.toggle('is-scrolled', y > 12);
+      document.getElementById('to-top')?.classList.toggle('is-visible', y > 480);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('astro:after-swap', onScroll);
+    document.addEventListener('astro:page-load', onScroll);
+    onScroll();
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      if (!target || typeof target.closest !== 'function') return;
+
+      const toggleBtn = target.closest<HTMLElement>('#theme-toggle');
+      if (toggleBtn) {
+        const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+        applyTheme(next, true);
+        if (!reduced) {
+          animate(
+            toggleBtn,
+            { scale: [1, 0.82, 1], rotate: [0, -24, 0] },
+            { duration: 0.36, ease: 'easeOut' },
+          );
+        }
+        return;
+      }
+
+      if (target.closest('#to-top')) {
+        tweenTo(0);
+      }
+    });
+
+    /*
+     * 页内锚点（如首屏「项目精选 ↓」）：在捕获阶段先于 Astro ClientRouter 接管，
+     * 阻止路由层先做一次瞬时跳转，统一走 rAF 补间。
+     */
+    document.addEventListener(
+      'click',
+      (event) => {
+        const target = event.target as Element | null;
+        if (!target || typeof target.closest !== 'function') return;
+        const anchor = target.closest<HTMLAnchorElement>('a[href^="#"]');
+        if (!anchor) return;
+        const hash = anchor.getAttribute('href') || '';
+        const el = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+        if (!el) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const top = Math.round(el.getBoundingClientRect().top + window.scrollY - HOME_ANCHOR);
+        tweenTo(Math.max(0, top));
+      },
+      true,
+    );
+
+    /*
+     * 首页「大屏吸附」：停在首屏时轻轻向下滚一下，自动滑到「精选项目」；
+     * 在精选项目顶部向上滚一下，自动滑回首屏。
+     *
+     * 动画统一由 rAF 补间（easeInOutCubic）驱动：
+     * - 不使用原生 scroll-behavior: smooth，避免与 CSS/浏览器平滑滚动互相抢位置；
+     * - 动画期间吸收滚轮/触控板惯性，结束后立刻交还原生滚动，不设长时间锁；
+     * - 不做“停下后 180ms 再强制吸到最近一端”的兜底，中途停止就停在原地，不再乱跳；
+     * - prefers-reduced-motion 下完全不拦截。
+     */
+    const HOME_ANCHOR = 96; // 与 #projects 的 scroll-margin-top 一致
+    const UP_ZONE = 140; // 向上滚到距离精选项目顶部这么多像素内，直接平滑回顶，避免停在两屏之间的空隙
+    let tweenFrame = 0;
+    let animating = false;
+
+    function stopTween() {
+      if (tweenFrame) cancelAnimationFrame(tweenFrame);
+      tweenFrame = 0;
+      animating = false;
+    }
+
+    const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    function tweenTo(targetY: number) {
+      stopTween();
+      const startY = window.scrollY;
+      const dist = targetY - startY;
+      if (reduced || Math.abs(dist) < 1) {
+        window.scrollTo(0, targetY);
+        return;
+      }
+      // 340–480ms：比之前（720ms）更跟手；以首帧时间戳为起点，避免起始帧空等
+      const duration = Math.min(480, Math.max(340, 300 + Math.abs(dist) * 0.16));
+      let startAt = 0;
+      animating = true;
+      const step = (now: number) => {
+        if (!startAt) startAt = now;
+        const p = Math.min(1, (now - startAt) / duration);
+        window.scrollTo(0, startY + dist * easeInOutCubic(p));
+        if (p < 1) {
+          tweenFrame = requestAnimationFrame(step);
+        } else {
+          tweenFrame = 0;
+          animating = false;
+        }
+      };
+      tweenFrame = requestAnimationFrame(step);
+    }
+
+    const gateTarget = (): number | null => {
+      const projects = document.getElementById('projects');
+      if (!projects || !document.querySelector('.hero')) return null;
+      const top = Math.round(projects.getBoundingClientRect().top + window.scrollY - HOME_ANCHOR);
+      return top > 0 ? top : null;
+    };
+
+    document.addEventListener('astro:before-swap', stopTween);
+
+    window.addEventListener(
+      'wheel',
+      (event) => {
+        if (reduced || event.ctrlKey) return;
+        // 补间进行中吸收滚轮与触控板惯性，动画结束后立即可继续滚动
+        if (animating) {
+          if (event.cancelable) event.preventDefault();
+          return;
+        }
+        const gate = gateTarget();
+        if (!gate) return;
+        const y = window.scrollY;
+        if (event.deltaY > 0 && y <= 4) {
+          event.preventDefault();
+          tweenTo(gate);
+        } else if (event.deltaY < 0 && y > 0) {
+          // 预判这一格滚轮落点：只要会越过或贴近精选项目顶部（含停在两屏中间空隙），立即接管平滑回顶
+          const predicted = y + event.deltaY;
+          if (predicted <= gate + 60 || y <= gate + UP_ZONE) {
+            event.preventDefault();
+            tweenTo(0);
+          }
+        }
+      },
+      { passive: false },
+    );
+
+    let touchStartY = 0;
+    let touchStartScroll = 0;
+    window.addEventListener(
+      'touchstart',
+      (event) => {
+        if (event.touches.length !== 1) return;
+        stopTween(); // 手指触碰立即中断补间，交还触控滚动
+        touchStartY = event.touches[0].clientY;
+        touchStartScroll = window.scrollY;
+      },
+      { passive: true },
+    );
+    window.addEventListener(
+      'touchend',
+      (event) => {
+        if (reduced || !event.changedTouches.length) return;
+        const gate = gateTarget();
+        if (!gate) return;
+        const dy = event.changedTouches[0].clientY - touchStartY;
+        if (touchStartScroll <= 4 && dy < -24) tweenTo(gate);
+        else if (touchStartScroll > 0 && touchStartScroll <= gate + UP_ZONE && dy > 24) tweenTo(0);
+      },
+      { passive: true },
+    );
+
+    window.addEventListener('keydown', (event) => {
+      if (reduced || event.altKey || event.ctrlKey || event.metaKey) return;
+      const scrollKeys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '];
+      if (!scrollKeys.includes(event.key)) return;
+      const el = event.target as HTMLElement | null;
+      if (el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable)) return;
+      if (event.key === ' ' && el && ['BUTTON', 'A'].includes(el.tagName)) return;
+      if (animating) {
+        if (event.cancelable) event.preventDefault();
+        return;
+      }
+      const gate = gateTarget();
+      if (!gate) return;
+      const y = window.scrollY;
+      if (['ArrowDown', 'PageDown', ' '].includes(event.key) && y <= 4) {
+        event.preventDefault();
+        tweenTo(gate);
+      } else if (['ArrowUp', 'PageUp'].includes(event.key) && y > 0 && y <= gate + UP_ZONE) {
+        event.preventDefault();
+        tweenTo(0);
+      }
+    });
+  }
+</script>

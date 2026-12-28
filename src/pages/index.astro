@@ -1,0 +1,215 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Footer from '../components/Footer.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { site } from '../data/site';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order || b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const featured = projects.filter((p) => p.data.featured);
+
+const dialTicks = Array.from({ length: 72 }, (_, i) => {
+  const angle = (i * 5 * Math.PI) / 180;
+  const major = i % 6 === 0;
+  const r1 = major ? 170 : 178;
+  const r2 = 190;
+  return {
+    x1: +(200 + Math.cos(angle) * r1).toFixed(2),
+    y1: +(200 + Math.sin(angle) * r1).toFixed(2),
+    x2: +(200 + Math.cos(angle) * r2).toFixed(2),
+    y2: +(200 + Math.sin(angle) * r2).toFixed(2),
+    major,
+  };
+});
+---
+
+<BaseLayout description={site.description} pageClass="home" footer={false}>
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow" data-hero-item>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2c.6 5.2 3.8 8.4 9 9-5.2.6-8.4 3.8-9 9-.6-5.2-3.8-8.4-9-9 5.2-.6 8.4-3.8 9-9Z" />
+        </svg>
+        {site.name} · {site.nameZh}
+      </span>
+
+      <h1 data-hero-item>
+        <span class="greet">{site.author.greeting}</span>
+        <span class="name">{site.author.name}<span class="dot">.</span></span>
+      </h1>
+
+      <p class="tagline" data-hero-item>
+        {site.author.tagline.map((part) => ('hl' in part && part.hl ? <span class="hl">{part.text}</span> : part.text))}
+      </p>
+
+      <div class="actions" data-hero-item>
+        <a class="btn btn-primary" href={site.home.cta.href}>
+          {site.home.cta.label}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+        <a class="btn btn-ghost" href={site.links.github} target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .3C5.4.3 0 5.7 0 12.3c0 5.3 3.4 9.8 8.2 11.4.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.4 4 18.4 4.3 18.4 4.3c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 24 12.3C24 5.7 18.6.3 12 .3Z" />
+          </svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+
+    <div class="emblem" aria-hidden="true" data-hero-item>
+      <svg class="emblem-constellation" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+        <polyline points="24,96 62,64 100,88 130,56" stroke="var(--accent)" stroke-opacity="0.4" stroke-width="1.1"></polyline>
+        <polyline points="62,64 84,124 56,150" stroke="var(--accent-2)" stroke-opacity="0.34" stroke-width="1.1"></polyline>
+        <polyline points="374,270 348,236 364,196 388,166" stroke="var(--accent-2)" stroke-opacity="0.38" stroke-width="1.1"></polyline>
+        <polyline points="348,236 316,268 300,322" stroke="var(--accent)" stroke-opacity="0.32" stroke-width="1.1"></polyline>
+        <g class="emblem-nodes">
+          <circle cx="24" cy="96" r="2.2"></circle>
+          <circle cx="62" cy="64" r="2.6"></circle>
+          <circle cx="100" cy="88" r="2"></circle>
+          <circle cx="130" cy="56" r="2.4"></circle>
+          <circle cx="84" cy="124" r="1.8"></circle>
+          <circle cx="56" cy="150" r="2.2"></circle>
+          <circle cx="374" cy="270" r="2.2"></circle>
+          <circle cx="348" cy="236" r="2.6"></circle>
+          <circle cx="364" cy="196" r="2"></circle>
+          <circle cx="388" cy="166" r="2.3"></circle>
+          <circle cx="316" cy="268" r="1.9"></circle>
+          <circle cx="300" cy="322" r="2.4"></circle>
+        </g>
+      </svg>
+
+      <div class="emblem-scene">
+        <!-- astrolabe dial -->
+        <svg class="emblem-dial" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+          <circle cx="200" cy="200" r="196" stroke="var(--border-strong)" stroke-opacity="0.8"></circle>
+          <circle cx="200" cy="200" r="128" stroke="var(--border-strong)" stroke-opacity="0.8" stroke-dasharray="2 10"></circle>
+          <circle
+            class="emblem-dial-arc"
+            cx="200"
+            cy="200"
+            r="196"
+            stroke="var(--accent)"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-dasharray="150 320 40 721"
+          ></circle>
+          {
+            dialTicks.map((tk) => (
+              <line
+                x1={tk.x1}
+                y1={tk.y1}
+                x2={tk.x2}
+                y2={tk.y2}
+                stroke={tk.major ? 'var(--text-2)' : 'var(--border-strong)'}
+                stroke-opacity={tk.major ? 0.95 : 0.85}
+                stroke-width={tk.major ? 1.5 : 1}
+              />
+            ))
+          }
+        </svg>
+
+        <svg class="emblem-textring" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+          <defs>
+            <path id="em-ring-path" d="M200,200 m-154,0 a154,154 0 1,1 308,0 a154,154 0 1,1 -308,0"></path>
+          </defs>
+          <text>
+            <textPath href="#em-ring-path" startOffset="0" textLength="968" lengthAdjust="spacing">
+              {Array.from({ length: 3 }, () => `${site.name.toUpperCase()} · ${site.nameZh} · DREAM IN STARS`).join(' · ')} ·
+            </textPath>
+          </text>
+        </svg>
+
+        <div class="emblem-plane emblem-plane--a">
+          <span class="emblem-ring"></span>
+          <span class="emblem-sat"><i></i></span>
+        </div>
+
+        <div class="emblem-plane emblem-plane--b">
+          <span class="emblem-ring emblem-ring--inner"></span>
+          <span class="emblem-sat emblem-sat--b"><i></i></span>
+        </div>
+
+        <div class="emblem-core">
+          <canvas class="core-planet" data-planet width="320" height="320" aria-hidden="true"></canvas>
+        </div>
+      </div>
+
+      <span class="emblem-spark emblem-spark--1"></span>
+      <span class="emblem-spark emblem-spark--2"></span>
+      <span class="emblem-spark emblem-spark--3"></span>
+      <span class="emblem-spark emblem-spark--4"></span>
+      <span class="emblem-spark emblem-spark--5"></span>
+      <span class="emblem-spark emblem-spark--6"></span>
+    </div>
+
+    <div class="hero-meta" data-hero-item>
+      <div class="cell">
+        <span class="k">所在</span>
+        <span class="v">{site.author.location}</span>
+      </div>
+      <div class="cell">
+        <span class="k">关注</span>
+        <span class="v">{site.author.focus}</span>
+      </div>
+      <div class="cell">
+        <span class="k">技术栈</span>
+        <span class="v">{site.author.stack}</span>
+      </div>
+      <a class="cell cell-more" href="#projects" aria-label="向下滚动查看精选项目">
+        项目精选
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M6 13l6 6 6-6" />
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- 第二页：精选项目 + 联系 + 页脚，整屏一页 -->
+  <div class="home-second">
+    <section class="section" id="projects">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="label">{site.home.projectsLabel}</span>
+          <h2>{site.home.projectsTitle}</h2>
+        </div>
+        <a class="more" href={site.home.cta.href}>
+          {site.home.projectsMore}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="project-grid project-grid--compact" data-reveal-grid>
+        {(featured.length > 0 ? featured : projects).slice(0, 4).map((project, i) => <ProjectCard project={project} index={i + 1} />)}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="contact-panel" data-reveal>
+        <div>
+          <span class="kicker">{site.home.contactKicker}</span>
+          <h2>{site.home.contactTitle}</h2>
+          <p>{site.home.contactText}</p>
+        </div>
+        <a class="btn btn-primary" href={site.links.github} target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .3C5.4.3 0 5.7 0 12.3c0 5.3 3.4 9.8 8.2 11.4.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.4 4 18.4 4.3 18.4 4.3c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 24 12.3C24 5.7 18.6.3 12 .3Z" />
+          </svg>
+          {site.home.contactCta}
+        </a>
+      </div>
+    </section>
+
+    <Footer />
+  </div>
+</BaseLayout>
+
+<script>
+  import '../scripts/planet';
+</script>
