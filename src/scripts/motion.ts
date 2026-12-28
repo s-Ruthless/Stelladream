@@ -87,6 +87,8 @@ const init = () => {
     );
   }
 
+  const compactHero = window.matchMedia('(max-width: 920px)').matches;
+
   /* 4) Ambient + scroll-linked motion */
   if (!reduced) {
     const hero = main.querySelector<HTMLElement>('.hero');
@@ -100,7 +102,8 @@ const init = () => {
     }
 
     // hero leaves the viewport with a parallax
-    if (hero && emblem) {
+    // 手机端星球与信息条纵向排列，向下视差会追平并压到下方分隔线，因此仅在桌面网格启用
+    if (hero && emblem && !compactHero) {
       scroll(animate(emblem, { y: [0, 70], opacity: [1, 0.15] }), {
         target: hero,
         offset: ['start 30%', 'end start'],
@@ -168,7 +171,7 @@ const init = () => {
       );
       heroObserver.observe(hero);
     }
-    if (hero && copy) {
+    if (hero && copy && !compactHero) {
       scroll(animate(copy, { y: [0, -26], opacity: [1, 0.35] }), {
         target: hero,
         offset: ['start 35%', 'end start'],
