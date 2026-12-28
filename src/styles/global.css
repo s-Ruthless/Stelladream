@@ -9,6 +9,8 @@
   color-scheme: light;
 
   --bg: #f5f6f8;
+  /* RGB 通道与预计算的混合色：替代 color-mix()，避免旧内核丢弃声明后回退不一致 */
+  --bg-rgb: 245, 246, 248;
   --bg-elev: #ffffff;
   --surface: #ffffff;
   --surface-2: #eceef3;
@@ -20,23 +22,42 @@
   --muted: #646c7a;
 
   --accent: #2f5cf6;
+  --accent-rgb: 47, 92, 246;
   --accent-2: #2f5cf6;
   --accent-soft: #e8eeff;
   --accent-ink: #ffffff;
+  --constellation-stroke: rgb(145, 164, 224);
+  --contact-border: rgb(195, 205, 238);
 
   /* flat tint palette (no gradients) */
   --tone-blue: #2f5cf6;
+  --tone-blue-rgb: 47, 92, 246;
   --tone-blue-soft: #e8eeff;
   --tone-blue-ink: #1e3fc4;
+  --tone-blue-line: rgb(198, 208, 238);
+  --tone-blue-border: rgb(155, 175, 240);
+  --tone-blue-year: rgb(50, 76, 175);
   --tone-teal: #0d9488;
+  --tone-teal-rgb: 13, 148, 136;
   --tone-teal-soft: #dff4f1;
   --tone-teal-ink: #0b655c;
+  --tone-teal-line: rgb(193, 217, 220);
+  --tone-teal-border: rgb(141, 197, 196);
+  --tone-teal-year: rgb(36, 103, 100);
   --tone-amber: #d97706;
+  --tone-amber-rgb: 217, 119, 6;
   --tone-amber-soft: #fdefdd;
   --tone-amber-ink: #9a4e0a;
+  --tone-amber-line: rgb(225, 212, 199);
+  --tone-amber-border: rgb(223, 186, 144);
+  --tone-amber-year: rgb(139, 86, 41);
   --tone-rose: #e11d48;
+  --tone-rose-rgb: 225, 29, 72;
   --tone-rose-soft: #fde7ec;
   --tone-rose-ink: #b0163a;
+  --tone-rose-line: rgb(227, 198, 210);
+  --tone-rose-border: rgb(226, 150, 170);
+  --tone-rose-year: rgb(155, 46, 76);
 
   --shadow-sm: 0 1px 2px rgba(17, 19, 24, 0.05);
   --shadow: 0 18px 40px -24px rgba(17, 19, 24, 0.22);
@@ -59,6 +80,7 @@
   color-scheme: dark;
 
   --bg: #0a0c11;
+  --bg-rgb: 10, 12, 17;
   --bg-elev: #12151c;
   --surface: #12151c;
   --surface-2: #181c25;
@@ -70,22 +92,41 @@
   --muted: #8e97a8;
 
   --accent: #7ea6ff;
+  --accent-rgb: 126, 166, 255;
   --accent-2: #7ea6ff;
   --accent-soft: #182443;
   --accent-ink: #0a1020;
+  --constellation-stroke: rgb(82, 102, 144);
+  --contact-border: rgb(52, 64, 90);
 
   --tone-blue: #7ea6ff;
+  --tone-blue-rgb: 126, 166, 255;
   --tone-blue-soft: #16203b;
   --tone-blue-ink: #a9c4ff;
+  --tone-blue-line: rgb(50, 62, 86);
+  --tone-blue-border: rgb(72, 92, 134);
+  --tone-blue-year: rgb(161, 183, 231);
   --tone-teal: #4fd1c1;
+  --tone-teal-rgb: 79, 209, 193;
   --tone-teal-soft: #102927;
   --tone-teal-ink: #7fe3d6;
+  --tone-teal-line: rgb(43, 69, 76);
+  --tone-teal-border: rgb(53, 109, 110);
+  --tone-teal-year: rgb(131, 206, 201);
   --tone-amber: #f0b263;
+  --tone-amber-rgb: 240, 178, 99;
   --tone-amber-soft: #2b2012;
   --tone-amber-ink: #f5c685;
+  --tone-amber-line: rgb(69, 64, 61);
+  --tone-amber-border: rgb(118, 96, 72);
+  --tone-amber-year: rgb(216, 185, 143);
   --tone-rose: #f4728f;
+  --tone-rose-rgb: 244, 114, 143;
   --tone-rose-soft: #2d151e;
   --tone-rose-ink: #ff9db2;
+  --tone-rose-line: rgb(69, 54, 68);
+  --tone-rose-border: rgb(119, 71, 90);
+  --tone-rose-year: rgb(223, 155, 175);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow: 0 22px 46px -24px rgba(0, 0, 0, 0.7);
@@ -132,6 +173,10 @@ body {
 
 .starfield {
   position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   z-index: -2;
   width: 100%;
@@ -265,7 +310,7 @@ svg {
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--bg);
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  background: rgba(var(--bg-rgb), 0.88);
   /* 降低模糊半径与滤镜链路，滚动时重新合成导航栏背景的开销更小 */
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -278,7 +323,7 @@ svg {
 
 .site-header.is-scrolled .inner {
   background: var(--bg);
-  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  background: rgba(var(--bg-rgb), 0.95);
   border-color: var(--border-strong);
   box-shadow: var(--shadow);
 }
@@ -512,7 +557,7 @@ svg {
 .btn-primary {
   background: var(--accent);
   color: var(--accent-ink);
-  box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow: 0 10px 22px -14px rgba(var(--accent-rgb), 0.7);
 }
 
 .btn-primary:hover {
@@ -753,6 +798,10 @@ svg {
 
 .emblem-constellation {
   position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -762,7 +811,7 @@ svg {
 }
 
 .emblem-constellation polyline {
-  stroke: color-mix(in srgb, var(--accent) 35%, var(--border-strong));
+  stroke: var(--constellation-stroke);
   stroke-opacity: 1;
 }
 
@@ -798,6 +847,10 @@ svg {
 
 .emblem-dial {
   position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -824,6 +877,10 @@ svg {
 
 .emblem-textring {
   position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -850,6 +907,10 @@ svg {
 
 .emblem-plane {
   position: absolute;
+  top: 12%;
+  right: 12%;
+  bottom: 12%;
+  left: 12%;
   inset: 12%;
   border-radius: 50%;
   z-index: 1;
@@ -865,6 +926,10 @@ svg {
 
 .emblem-ring {
   position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   border-radius: 50%;
   border: 1px solid var(--border-strong);
@@ -873,6 +938,10 @@ svg {
 }
 
 .emblem-ring--inner {
+  top: 18%;
+  right: 18%;
+  bottom: 18%;
+  left: 18%;
   inset: 18%;
   border-color: var(--border-strong);
   border-bottom-color: var(--tone-teal);
@@ -882,11 +951,19 @@ svg {
 
 .emblem-sat {
   position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   animation: spin 14s linear infinite;
 }
 
 .emblem-sat--b {
+  top: 18%;
+  right: 18%;
+  bottom: 18%;
+  left: 18%;
   inset: 18%;
   animation-duration: 20s;
   animation-direction: reverse;
@@ -936,6 +1013,10 @@ svg {
 /* 星球本体：canvas 实时投影 src/assets/planet-map.png 经纬贴图并缓慢自转 */
 .core-planet {
   position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -1111,6 +1192,9 @@ main > .section {
   --tone: var(--tone-blue);
   --tone-soft: var(--tone-blue-soft);
   --tone-ink: var(--tone-blue-ink);
+  --tone-line: var(--tone-blue-line);
+  --tone-border: var(--tone-blue-border);
+  --tone-year: var(--tone-blue-year);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1128,23 +1212,32 @@ main > .section {
   --tone: var(--tone-teal);
   --tone-soft: var(--tone-teal-soft);
   --tone-ink: var(--tone-teal-ink);
+  --tone-line: var(--tone-teal-line);
+  --tone-border: var(--tone-teal-border);
+  --tone-year: var(--tone-teal-year);
 }
 
 .project-card[data-tone='amber'] {
   --tone: var(--tone-amber);
   --tone-soft: var(--tone-amber-soft);
   --tone-ink: var(--tone-amber-ink);
+  --tone-line: var(--tone-amber-line);
+  --tone-border: var(--tone-amber-border);
+  --tone-year: var(--tone-amber-year);
 }
 
 .project-card[data-tone='rose'] {
   --tone: var(--tone-rose);
   --tone-soft: var(--tone-rose-soft);
   --tone-ink: var(--tone-rose-ink);
+  --tone-line: var(--tone-rose-line);
+  --tone-border: var(--tone-rose-border);
+  --tone-year: var(--tone-rose-year);
 }
 
 .project-card:hover {
   transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--tone) 40%, var(--border));
+  border-color: var(--tone-border);
   box-shadow: var(--shadow);
 }
 
@@ -1157,7 +1250,7 @@ main > .section {
   position: relative;
   aspect-ratio: 16 / 6;
   overflow: hidden;
-  border-bottom: 1px solid color-mix(in srgb, var(--tone) 16%, var(--border));
+  border-bottom: 1px solid var(--tone-line);
   background: var(--tone-soft);
   display: flex;
   align-items: flex-end;
@@ -1167,6 +1260,10 @@ main > .section {
 
 .project-card .cover img {
   position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   z-index: 1;
   width: 100%;
@@ -1229,7 +1326,7 @@ main > .section {
   font-size: 0.72rem;
   font-weight: 500;
   letter-spacing: 0.06em;
-  color: color-mix(in srgb, var(--tone-ink) 72%, var(--muted));
+  color: var(--tone-year);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1706,7 +1803,7 @@ main > .section {
   padding: 0;
   border-bottom: 0;
   border-right: 1px solid var(--border);
-  border-right-color: color-mix(in srgb, var(--tone) 16%, var(--border));
+  border-right-color: var(--tone-line);
 }
 
 .project-grid--compact[data-count='1'] .project-card .body,
@@ -1910,7 +2007,7 @@ main > .section {
 .article .prose a {
   color: var(--tone-blue-ink);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--tone-blue) 40%, transparent);
+  text-decoration-color: rgba(var(--tone-blue-rgb), 0.4);
   text-underline-offset: 3px;
   transition: text-decoration-color 0.2s var(--ease);
 }
@@ -2031,6 +2128,7 @@ main > .section {
 
 .stack-chip {
   --chip-tone: var(--tone-blue);
+  --chip-tone-rgb: var(--tone-blue-rgb);
   --chip-soft: var(--tone-blue-soft);
   --chip-ink: var(--tone-blue-ink);
   display: inline-flex;
@@ -2052,24 +2150,27 @@ main > .section {
 
 .stack-chip:nth-child(4n + 2) {
   --chip-tone: var(--tone-teal);
+  --chip-tone-rgb: var(--tone-teal-rgb);
   --chip-soft: var(--tone-teal-soft);
   --chip-ink: var(--tone-teal-ink);
 }
 
 .stack-chip:nth-child(4n + 3) {
   --chip-tone: var(--tone-amber);
+  --chip-tone-rgb: var(--tone-amber-rgb);
   --chip-soft: var(--tone-amber-soft);
   --chip-ink: var(--tone-amber-ink);
 }
 
 .stack-chip:nth-child(4n) {
   --chip-tone: var(--tone-rose);
+  --chip-tone-rgb: var(--tone-rose-rgb);
   --chip-soft: var(--tone-rose-soft);
   --chip-ink: var(--tone-rose-ink);
 }
 
 .stack-chip:hover {
-  border-color: color-mix(in srgb, var(--chip-tone) 45%, transparent);
+  border-color: rgba(var(--chip-tone-rgb), 0.45);
   transform: translateY(-1px);
 }
 
@@ -2305,7 +2406,7 @@ main > .section {
   flex-wrap: wrap;
   gap: 24px 32px;
   padding: 32px 36px;
-  border: 1px solid color-mix(in srgb, var(--tone-blue) 18%, var(--border));
+  border: 1px solid var(--contact-border);
   border-radius: 18px;
   background: var(--tone-blue-soft);
 }
@@ -2435,8 +2536,12 @@ main > .section {
 }
 
 /* 首页只有两页，不再显示右下角回到顶部按钮 */
-body:has(.hero) .to-top,
 .home .to-top {
+  display: none;
+}
+
+/* 单独成条规则：不支持 :has() 的旧内核只会忽略这一条，不会连带丢掉上面的回退规则 */
+body:has(.hero) .to-top {
   display: none;
 }
 
@@ -2632,7 +2737,7 @@ body:has(.hero) .to-top,
     min-height: 0;
     border-right: 0;
     border-bottom: 1px solid var(--border);
-    border-bottom-color: color-mix(in srgb, var(--tone) 16%, var(--border));
+    border-bottom-color: var(--tone-line);
   }
 
   .project-grid--compact[data-count='1'] .project-card .body,

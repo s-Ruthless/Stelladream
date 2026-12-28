@@ -106,7 +106,12 @@ const pages = Array.from({ length: pageCount }, (_, p) => projects.slice(p * PER
       window.history.replaceState(null, '', url);
       if (scroll) {
         const top = root.getBoundingClientRect().top + window.scrollY - 104;
-        window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+        // 旧内核不支持 scrollTo 选项对象，降级为直接定位，避免点击分页不滚动
+        if (!reduced && 'scrollBehavior' in document.documentElement.style) {
+          window.scrollTo({ top, behavior: 'smooth' });
+        } else {
+          window.scrollTo(0, top);
+        }
       }
     };
 

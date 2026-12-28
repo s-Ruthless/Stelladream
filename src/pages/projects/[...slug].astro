@@ -159,7 +159,8 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
       else if (linkRect.bottom > listRect.bottom - 6) delta = linkRect.bottom - listRect.bottom + 12;
       if (!delta) return;
       const top = Math.max(0, list.scrollTop + delta);
-      if (reduced) list.scrollTop = top;
+      // 旧内核不支持 scrollTo 选项对象时直接滚动，避免目录切换点击后列表不动
+      if (reduced || !('scrollBehavior' in list.style)) list.scrollTop = top;
       else list.scrollTo({ top, behavior: 'smooth' });
     };
 

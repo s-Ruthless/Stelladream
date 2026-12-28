@@ -192,7 +192,26 @@ declare global {
   }
 }
 
+const revealAllFallback = () => {
+  const els = document.querySelectorAll<HTMLElement>('[data-hero-item], [data-reveal-item], [data-reveal]');
+  for (const el of els) {
+    el.style.opacity = '1';
+    el.style.transform = 'none';
+  }
+};
+
+const bootMotion = () => {
+  // 动画库在旧内核异常时兜底显示所有内容，避免首屏元素停留在透明状态
+  try {
+    init();
+  } catch {
+    revealAllFallback();
+  }
+};
+
 if (!window.__sdMotionBound) {
   window.__sdMotionBound = true;
-  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:page-load', bootMotion);
+  if (document.readyState !== 'loading') bootMotion();
+  else document.addEventListener('DOMContentLoaded', bootMotion);
 }

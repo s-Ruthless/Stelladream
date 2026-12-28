@@ -232,15 +232,23 @@ function startPlanet(canvas: HTMLCanvasElement) {
     sync();
   };
 
+  const isAttached = () =>
+    typeof canvas.isConnected === 'boolean'
+      ? canvas.isConnected
+      : document.documentElement.contains(canvas);
+
   // 首屏可见 & 页面前后台 & 主题切换
-  const io = new IntersectionObserver(
-    ([entry]) => {
-      inView = entry.isIntersecting;
-      sync();
-    },
-    { threshold: 0.01 },
-  );
-  io.observe(canvas);
+  let io: IntersectionObserver | null = null;
+  if (typeof IntersectionObserver === 'function') {
+    io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        sync();
+      },
+      { threshold: 0.01 },
+    );
+    io.observe(canvas);
+  }
 
   const onVis = () => sync();
   document.addEventListener('visibilitychange', onVis);
@@ -255,10 +263,10 @@ function startPlanet(canvas: HTMLCanvasElement) {
 
   // 离开页面（ClientRouter 切换）后自动停表，避免空转
   const cleanup = setInterval(() => {
-    if (canvas.isConnected) return;
+    if (isAttached()) return;
     destroyed = true;
     stop();
-    io.disconnect();
+    io?.disconnect();
     mo.disconnect();
     document.removeEventListener('visibilitychange', onVis);
     clearInterval(cleanup);

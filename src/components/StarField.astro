@@ -118,12 +118,23 @@
     if (!ctx) return;
     canvas.dataset.starReady = '1';
 
-    // 清理上一实例绑定的全局监听（画布被换成新节点时重新初始化）
-    const w = window as unknown as { __sdStarAbort?: AbortController };
-    w.__sdStarAbort?.abort();
-    const ac = new AbortController();
-    const { signal } = ac;
-    w.__sdStarAbort = ac;
+    // 清理上一实例绑定的全局监听（不用 addEventListener 的 signal 选项，兼容旧版内核）
+    const w = window as unknown as { __sdStarCleanup?: () => void };
+    w.__sdStarCleanup?.();
+    const cleanups: Array<() => void> = [];
+    const listen = (
+      target: EventTarget,
+      type: string,
+      handler: EventListener,
+      options?: AddEventListenerOptions | boolean,
+    ) => {
+      target.addEventListener(type, handler, options);
+      cleanups.push(() => target.removeEventListener(type, handler, options));
+    };
+    w.__sdStarCleanup = () => {
+      for (const fn of cleanups) fn();
+      cleanups.length = 0;
+    };
 
     const root = document.documentElement;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -561,30 +572,33 @@
       if (reduced) renderStatic();
     });
     themeObserver.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    signal.addEventListener('abort', () => themeObserver.disconnect());
+    cleanups.push(() => themeObserver.disconnect());
 
     // pointer parallax
-    window.addEventListener(
+    listen(
+      window,
       'pointermove',
-      (e) => {
+      ((e: PointerEvent) => {
         pointer.x = e.clientX / Math.max(1, width);
         pointer.y = e.clientY / Math.max(1, height);
-      },
-      { passive: true, signal },
+      }) as EventListener,
+      { passive: true },
     );
 
     // click / tap → star dust burst
-    window.addEventListener(
+    listen(
+      window,
       'pointerdown',
-      (e) => {
+      ((e: PointerEvent) => {
         if (!reduced) spawnBurst(e.clientX, e.clientY);
-      },
-      { passive: true, signal },
+      }) as EventListener,
+      { passive: true },
     );
 
     // resize (debounced)
     let resizeTimer = 0;
-    window.addEventListener(
+    listen(
+      window,
       'resize',
       () => {
         window.clearTimeout(resizeTimer);
@@ -597,11 +611,11 @@
           }
         }, 150);
       },
-      { signal },
     );
 
     // pause when tab is hidden
-    document.addEventListener(
+    listen(
+      document,
       'visibilitychange',
       () => {
         if (reduced) return;
@@ -612,7 +626,6 @@
           raf = requestAnimationFrame(frame);
         }
       },
-      { signal },
     );
 
     resize();
