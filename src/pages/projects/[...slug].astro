@@ -109,6 +109,8 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
 </BaseLayout>
 
 <script>
+  import '../../scripts/lightbox';
+
   let tocStop: (() => void) | null = null;
 
   const initToc = () => {
