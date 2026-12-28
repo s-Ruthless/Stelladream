@@ -22,7 +22,7 @@ npm run preview  # 预览生产构建
 | 主题配色（浅色 / 深色背景、文字、主色、卡片辅色、圆角、最大宽度） | `src/styles/global.css` 顶部的 `:root` 与 `:root[data-theme='dark']` |
 | 项目卡片随机色板 | `src/scripts/card-tones.ts` 的 `TONES` |
 | 星空 / 银河背景（星点数量、密度、配色） | `src/components/StarField.astro` |
-| 3D 星球（贴图、转速、倾角、光照） | `src/scripts/planet.ts` 与贴图 `public/planet-map.png` |
+| 3D 星球（贴图、转速、倾角、光照） | `src/scripts/planet.ts` 与贴图 `src/assets/planet-map.png` |
 | 网站图标 | `public/favicon.svg` |
 | 首页滚动吸附、导航与主题切换 | `src/components/Header.astro`、`src/scripts/motion.ts` |
 | 构建命令、Node 版本 | `package.json` |

@@ -1,8 +1,10 @@
 /**
- * 星盘中心自转行星：把经纬贴图 (planet-map.png) 逐像素投影到球面，
+ * 星盘中心自转行星：把经纬贴图 (src/assets/planet-map.png) 逐像素投影到球面，
  * 叠加终结线漫反射、边缘大气散射与（暗色）外圈光晕，缓慢自转。
  * 仅在首屏可见且页面前台时运行 rAF；prefers-reduced-motion 下只画静态一帧。
  */
+
+import planetMapUrl from '../assets/planet-map.png';
 
 const S = 320; // 画布内部分辨率
 const TAU = Math.PI * 2;
@@ -216,7 +218,7 @@ function startPlanet(canvas: HTMLCanvasElement) {
   // 加载贴图
   const map = new Image();
   map.decoding = 'async';
-  map.src = '/planet-map.png';
+  map.src = planetMapUrl.src;
   map.onload = () => {
     if (destroyed) return;
     const off = document.createElement('canvas');

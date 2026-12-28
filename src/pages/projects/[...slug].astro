@@ -112,11 +112,13 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
   let tocStop: (() => void) | null = null;
 
   const initToc = () => {
+    const nav = document.querySelector<HTMLElement>('.aside-toc');
+    // 首次加载时 page-load 与立即调用可能各触发一次，避免重复初始化留下两个滑块
+    if (!nav || nav.dataset.tocReady === '1') return;
+    nav.dataset.tocReady = '1';
+
     tocStop?.();
     tocStop = null;
-
-    const nav = document.querySelector<HTMLElement>('.aside-toc');
-    if (!nav) return;
 
     const items = Array.from(nav.querySelectorAll<HTMLAnchorElement>('.toc-link'))
       .map((link) => {
@@ -128,46 +130,132 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
     if (items.length === 0) return;
 
     const list = nav.querySelector<HTMLElement>('.toc-list');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let frame = 0;
+    let activeItem = items[0];
+    let jumping = false;
+    let jumpTimer = 0;
+
+    // 目录蓝色选中条：用单个滑块平滑移动，不再让每个链接的边框硬切
+    const marker = document.createElement('span');
+    marker.className = 'toc-marker';
+    marker.setAttribute('aria-hidden', 'true');
+    list?.appendChild(marker);
+
+    const placeMarker = (link: HTMLAnchorElement) => {
+      if (!list) return;
+      const height = link.offsetHeight;
+      marker.style.height = `${height}px`;
+      marker.style.left = `${link.offsetLeft}px`;
+      marker.style.transform = `translateY(${link.offsetTop}px)`;
+    };
+
+    const ensureVisible = (link: HTMLAnchorElement) => {
+      if (!list || list.scrollHeight <= list.clientHeight + 1) return;
+      const listRect = list.getBoundingClientRect();
+      const linkRect = link.getBoundingClientRect();
+      let delta = 0;
+      if (linkRect.top < listRect.top + 6) delta = linkRect.top - listRect.top - 12;
+      else if (linkRect.bottom > listRect.bottom - 6) delta = linkRect.bottom - listRect.bottom + 12;
+      if (!delta) return;
+      const top = Math.max(0, list.scrollTop + delta);
+      if (reduced) list.scrollTop = top;
+      else list.scrollTo({ top, behavior: 'smooth' });
+    };
+
+    const setActive = (next: (typeof items)[number], scrollList = true) => {
+      if (activeItem !== next) {
+        activeItem.link.removeAttribute('aria-current');
+        next.link.setAttribute('aria-current', 'true');
+        activeItem = next;
+      }
+      placeMarker(next.link);
+      if (scrollList) ensureVisible(next.link);
+    };
 
     const update = () => {
       frame = 0;
+      if (jumping) return;
       let active = items[0];
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      // 滚到页面底部时最后几节无法顶到导航栏下方，放宽判定阈值避免高亮跳回上一节
+      const threshold = atBottom ? Math.max(150, Math.round(window.innerHeight * 0.42)) : 150;
       for (const item of items) {
-        if (item.target.getBoundingClientRect().top <= 150) active = item;
+        if (item.target.getBoundingClientRect().top <= threshold) active = item;
         else break;
       }
-      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-      if (atBottom && items[items.length - 1].target.getBoundingClientRect().top <= 180) {
-        active = items[items.length - 1];
-      }
-
-      for (const item of items) {
-        if (item === active) item.link.setAttribute('aria-current', 'true');
-        else item.link.removeAttribute('aria-current');
-      }
-
-      if (list && list.scrollHeight > list.clientHeight) {
-        const listRect = list.getBoundingClientRect();
-        const linkRect = active.link.getBoundingClientRect();
-        if (linkRect.top < listRect.top) list.scrollTop -= listRect.top - linkRect.top + 8;
-        else if (linkRect.bottom > listRect.bottom) list.scrollTop += linkRect.bottom - listRect.bottom + 8;
-      }
+      setActive(active);
     };
 
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
+    // 手机端目录放到正文前面，避免长文章要滚到底才能看到目录
+    const grid = nav.closest<HTMLElement>('.detail-grid');
+    const aside = nav.closest<HTMLElement>('.detail-aside');
+    const prose = grid?.querySelector<HTMLElement>('.prose') ?? null;
+    const mobileMq = window.matchMedia('(max-width: 920px)');
+    const placeToc = () => {
+      if (!grid || !aside || !prose) return;
+      if (mobileMq.matches) {
+        if (nav.parentElement !== grid) grid.insertBefore(nav, prose);
+      } else if (nav.parentElement !== aside) {
+        aside.insertBefore(nav, aside.firstChild);
+      }
+    };
+    placeToc();
+    mobileMq.addEventListener('change', placeToc);
+
+    const onTocJump = (event: Event) => {
+      const detail = (event as CustomEvent<{ id: string; duration: number }>).detail;
+      const next = items.find((item) => item.target.id === detail?.id);
+      if (!next) return;
+      jumping = true;
+      setActive(next, true);
+      if (jumpTimer) window.clearTimeout(jumpTimer);
+      // 兜底：若补间被用户手势打断，稍后恢复滚动监听
+      jumpTimer = window.setTimeout(() => {
+        jumping = false;
+        update();
+      }, (detail?.duration ?? 700) + 180);
+    };
+
+    const onTweenEnd = () => {
+      if (!jumping) return;
+      jumping = false;
+      if (jumpTimer) window.clearTimeout(jumpTimer);
+      jumpTimer = 0;
+      requestAnimationFrame(update);
+    };
+
+    const onResize = () => {
+      placeToc();
+      placeMarker(activeItem.link);
+      onScroll();
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', onResize);
+    window.addEventListener('sd:toc-jump', onTocJump);
+    window.addEventListener('sd:scroll-tween-end', onTweenEnd);
     update();
+    requestAnimationFrame(() => {
+      placeMarker(activeItem.link);
+      marker.classList.add('is-ready');
+    });
 
     tocStop = () => {
       if (frame) cancelAnimationFrame(frame);
+      if (jumpTimer) window.clearTimeout(jumpTimer);
       frame = 0;
+      jumping = false;
+      jumpTimer = 0;
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('sd:toc-jump', onTocJump);
+      window.removeEventListener('sd:scroll-tween-end', onTweenEnd);
+      mobileMq.removeEventListener('change', placeToc);
     };
     document.addEventListener('astro:before-swap', () => tocStop?.(), { once: true });
   };

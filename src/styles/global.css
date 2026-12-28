@@ -264,6 +264,7 @@ svg {
   gap: 16px;
   border: 1px solid var(--border);
   border-radius: 14px;
+  background: var(--bg);
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   /* 降低模糊半径与滤镜链路，滚动时重新合成导航栏背景的开销更小 */
   -webkit-backdrop-filter: blur(10px);
@@ -276,6 +277,7 @@ svg {
 }
 
 .site-header.is-scrolled .inner {
+  background: var(--bg);
   background: color-mix(in srgb, var(--bg) 95%, transparent);
   border-color: var(--border-strong);
   box-shadow: var(--shadow);
@@ -338,6 +340,7 @@ svg {
   padding: 0 14px;
   border-radius: 9px;
   font-size: 0.9rem;
+  white-space: nowrap;
   color: var(--muted);
   transition:
     color 0.2s var(--ease),
@@ -554,6 +557,7 @@ svg {
   align-items: center;
   gap: 32px 48px;
   /* 首屏大屏：Hero + 信息条占满一屏，项目精选在下一屏开始 */
+  min-height: calc(100vh - 128px);
   min-height: calc(100svh - 128px);
   padding: 24px 0 28px;
 }
@@ -929,7 +933,7 @@ svg {
   will-change: transform;
 }
 
-/* 星球本体：canvas 实时投影 planet-map.png 经纬贴图并缓慢自转 */
+/* 星球本体：canvas 实时投影 src/assets/planet-map.png 经纬贴图并缓慢自转 */
 .core-planet {
   position: absolute;
   inset: 0;
@@ -1701,7 +1705,8 @@ main > .section {
   min-height: 336px;
   padding: 0;
   border-bottom: 0;
-  border-right: 1px solid color-mix(in srgb, var(--tone) 16%, var(--border));
+  border-right: 1px solid var(--border);
+  border-right-color: color-mix(in srgb, var(--tone) 16%, var(--border));
 }
 
 .project-grid--compact[data-count='1'] .project-card .body,
@@ -2198,6 +2203,7 @@ main > .section {
 }
 
 .toc-list {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -2207,6 +2213,28 @@ main > .section {
   max-height: calc(100vh - 380px);
   overflow-y: auto;
   scrollbar-width: none;
+}
+
+.toc-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 2px;
+  height: 0;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 0.61, 0.36, 1),
+    height 0.38s cubic-bezier(0.22, 0.61, 0.36, 1),
+    left 0.38s cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 0.25s var(--ease);
+}
+
+.toc-marker.is-ready {
+  opacity: 1;
 }
 
 .toc-list::-webkit-scrollbar {
@@ -2222,8 +2250,8 @@ main > .section {
   color: var(--muted);
   text-decoration: none;
   transition:
-    color 0.18s var(--ease),
-    border-color 0.18s var(--ease);
+    color 0.28s var(--ease),
+    border-color 0.28s var(--ease);
 }
 
 .toc-link:hover {
@@ -2233,7 +2261,7 @@ main > .section {
 
 .toc-link[aria-current='true'] {
   color: var(--tone-blue-ink);
-  border-left-color: var(--accent);
+  border-left-color: transparent;
   font-weight: 600;
 }
 
@@ -2373,12 +2401,14 @@ main > .section {
 
 .home .hero {
   /* 第一页正好一屏：顶部留出固定导航栏空间 */
+  min-height: 100vh;
   min-height: 100svh;
   padding: 112px 0 34px;
 }
 
 .home-second {
   /* 第二页整屏：精选项目 + 联系 + 页脚，不再出现第三段滚动区域 */
+  min-height: 100vh;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -2405,7 +2435,8 @@ main > .section {
 }
 
 /* 首页只有两页，不再显示右下角回到顶部按钮 */
-body:has(.hero) .to-top {
+body:has(.hero) .to-top,
+.home .to-top {
   display: none;
 }
 
@@ -2511,7 +2542,7 @@ body:has(.hero) .to-top {
 
   .detail-grid {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 30px;
   }
 
   .detail-aside {
@@ -2524,8 +2555,11 @@ body:has(.hero) .to-top {
     border-top: 1px solid var(--border);
   }
 
-  .aside-toc {
-    flex: 1 0 100%;
+  /* 目录由脚本移到正文前，手机端先看目录再读正文 */
+  .detail-grid > .aside-toc {
+    gap: 10px;
+    padding: 0 0 18px;
+    border-bottom: 1px solid var(--border);
   }
 
   .toc-list {
@@ -2597,19 +2631,50 @@ body:has(.hero) .to-top {
     height: auto;
     min-height: 0;
     border-right: 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--tone) 16%, var(--border));
+    border-bottom: 1px solid var(--border);
+    border-bottom-color: color-mix(in srgb, var(--tone) 16%, var(--border));
   }
 
   .project-grid--compact[data-count='1'] .project-card .body,
   .page-projects .project-grid--compact[data-count='1'] .project-card .body {
     justify-content: flex-start;
-    gap: 10px;
-    padding: 20px 20px 22px;
+    gap: 8px;
+    padding: 16px 18px 18px;
   }
 
   .project-grid--compact[data-count='1'] .project-card .card-title,
   .page-projects .project-grid--compact[data-count='1'] .project-card .card-title {
-    font-size: 1.24rem;
+    font-size: 1.16rem;
+  }
+
+  .project-grid--compact[data-count='1'] .project-card .summary,
+  .page-projects .project-grid--compact[data-count='1'] .project-card .summary {
+    font-size: 0.86rem;
+    line-height: 1.62;
+  }
+
+  .project-grid--compact[data-count='1'] .project-card .card-actions,
+  .page-projects .project-grid--compact[data-count='1'] .project-card .card-actions {
+    margin-top: 2px;
+    padding-top: 12px;
+  }
+
+  .project-grid--compact[data-count='1'] .project-card .card-link,
+  .project-grid--compact[data-count='1'] .project-card .btn-github,
+  .page-projects .project-grid--compact[data-count='1'] .project-card .card-link,
+  .page-projects .project-grid--compact[data-count='1'] .project-card .btn-github {
+    min-height: 34px;
+    font-size: 0.78rem;
+  }
+
+  /* 手机端项目列表不强行撑成一屏，卡片从页头下方自然排列 */
+  .page-projects .project-pager {
+    gap: 20px;
+  }
+
+  .page-projects .project-grid--compact {
+    flex: none;
+    align-content: start;
   }
 
   .home-second .project-grid--compact[data-count='2'] .project-card .cover,
@@ -2644,5 +2709,43 @@ body:has(.hero) .to-top {
   .to-top {
     right: 16px;
     bottom: 16px;
+  }
+}
+
+/* 窄屏手机：压缩顶部导航，避免“首页 / 项目 / 关于”被挤成竖排 */
+@media (max-width: 420px) {
+  .site-header {
+    padding: 0 10px;
+  }
+
+  .site-header .inner {
+    padding: 0 6px 0 12px;
+    gap: 6px;
+  }
+
+  .brand {
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+
+  .brand-mark {
+    width: 18px;
+    height: 18px;
+  }
+
+  .nav {
+    gap: 0;
+  }
+
+  .nav a {
+    height: 36px;
+    padding: 0 8px;
+    font-size: 0.82rem;
+  }
+
+  .theme-toggle {
+    margin-left: 4px;
+    width: 34px;
+    height: 34px;
   }
 }

@@ -3,7 +3,7 @@ title: Stars TermAI
 summary: 面向运维场景的 Windows 智能终端工具，把 SSH 终端、主机监控、远程文件管理和 AI 运维助手整合在一个窗口里。
 date: 2026-12-01
 tags: ['Rust', 'GPUI', 'SSH', '桌面应用']
-cover: '/images/projects/stars-term-ai/cover.png'
+cover: '/images/projects/stars-term-ai/terminal.png'
 repo: 'https://github.com/s-Ruthless/Stars-TermAI'
 featured: true
 order: 1
@@ -25,6 +25,10 @@ Stars TermAI 是一款面向运维场景的 Windows 智能终端工具，把 SSH
   <figure class="shot">
     <img src="/images/projects/stars-term-ai/monitor.png" alt="Stars TermAI 状态监控界面" loading="lazy" width="1322" height="840" />
     <figcaption>状态监控：实时查看 CPU、内存、磁盘、网络与高占用进程</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="/images/projects/stars-term-ai/file-manager.png" alt="Stars TermAI 远程文件管理界面" loading="lazy" width="1322" height="840" />
+    <figcaption>远程文件管理：通过 SFTP 浏览目录、上传下载与右键新建 / 重命名 / 删除</figcaption>
   </figure>
   <figure class="shot">
     <img src="/images/projects/stars-term-ai/ai-assistant.png" alt="Stars TermAI AI 运维助手界面" loading="lazy" width="1322" height="840" />

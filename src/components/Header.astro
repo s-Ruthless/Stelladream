@@ -186,7 +186,21 @@ const isActive = (href: string) =>
         event.preventDefault();
         event.stopPropagation();
         const top = Math.round(el.getBoundingClientRect().top + window.scrollY - HOME_ANCHOR);
-        tweenTo(Math.max(0, top));
+        const targetY = Math.max(0, top);
+        const isToc = anchor.classList.contains('toc-link');
+        let duration: number | undefined;
+        if (isToc) {
+          const distance = Math.abs(targetY - window.scrollY);
+          // 目录跳转按距离给更从容的补间时长，避免跨越大段页面时“瞬移”
+          duration = Math.min(1200, Math.max(560, 380 + distance * 0.24));
+          stopTween();
+          window.dispatchEvent(
+            new CustomEvent('sd:toc-jump', {
+              detail: { id: hash.slice(1), duration },
+            }),
+          );
+        }
+        tweenTo(targetY, duration);
       },
       true,
     );
@@ -206,24 +220,30 @@ const isActive = (href: string) =>
     let tweenFrame = 0;
     let animating = false;
 
-    function stopTween() {
+    function stopTween(notify = true) {
+      const wasAnimating = animating;
       if (tweenFrame) cancelAnimationFrame(tweenFrame);
       tweenFrame = 0;
       animating = false;
+      if (wasAnimating && notify) {
+        window.dispatchEvent(new CustomEvent('sd:scroll-tween-end'));
+      }
     }
 
     const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-    function tweenTo(targetY: number) {
+    function tweenTo(targetY: number, durationOverride?: number) {
       stopTween();
       const startY = window.scrollY;
       const dist = targetY - startY;
       if (reduced || Math.abs(dist) < 1) {
         window.scrollTo(0, targetY);
+        window.dispatchEvent(new CustomEvent('sd:scroll-tween-end'));
         return;
       }
-      // 340–480ms：比之前（720ms）更跟手；以首帧时间戳为起点，避免起始帧空等
-      const duration = Math.min(480, Math.max(340, 300 + Math.abs(dist) * 0.16));
+      // 默认 340–480ms；目录等长距离跳转由调用方传入更平缓的时长
+      const duration =
+        durationOverride ?? Math.min(480, Math.max(340, 300 + Math.abs(dist) * 0.16));
       let startAt = 0;
       animating = true;
       const step = (now: number) => {
@@ -235,6 +255,7 @@ const isActive = (href: string) =>
         } else {
           tweenFrame = 0;
           animating = false;
+          window.dispatchEvent(new CustomEvent('sd:scroll-tween-end'));
         }
       };
       tweenFrame = requestAnimationFrame(step);
@@ -247,12 +268,15 @@ const isActive = (href: string) =>
       return top > 0 ? top : null;
     };
 
-    document.addEventListener('astro:before-swap', stopTween);
+    // 首页首屏吸附只在电脑端（精确指针 + 悬停）生效，手机触摸滑动保持原生滚动
+    const isDesktopPointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    document.addEventListener('astro:before-swap', () => stopTween());
 
     window.addEventListener(
       'wheel',
       (event) => {
-        if (reduced || event.ctrlKey) return;
+        if (reduced || event.ctrlKey || !isDesktopPointer()) return;
         // 补间进行中吸收滚轮与触控板惯性，动画结束后立即可继续滚动
         if (animating) {
           if (event.cancelable) event.preventDefault();
@@ -276,33 +300,8 @@ const isActive = (href: string) =>
       { passive: false },
     );
 
-    let touchStartY = 0;
-    let touchStartScroll = 0;
-    window.addEventListener(
-      'touchstart',
-      (event) => {
-        if (event.touches.length !== 1) return;
-        stopTween(); // 手指触碰立即中断补间，交还触控滚动
-        touchStartY = event.touches[0].clientY;
-        touchStartScroll = window.scrollY;
-      },
-      { passive: true },
-    );
-    window.addEventListener(
-      'touchend',
-      (event) => {
-        if (reduced || !event.changedTouches.length) return;
-        const gate = gateTarget();
-        if (!gate) return;
-        const dy = event.changedTouches[0].clientY - touchStartY;
-        if (touchStartScroll <= 4 && dy < -24) tweenTo(gate);
-        else if (touchStartScroll > 0 && touchStartScroll <= gate + UP_ZONE && dy > 24) tweenTo(0);
-      },
-      { passive: true },
-    );
-
     window.addEventListener('keydown', (event) => {
-      if (reduced || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (reduced || !isDesktopPointer() || event.altKey || event.ctrlKey || event.metaKey) return;
       const scrollKeys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '];
       if (!scrollKeys.includes(event.key)) return;
       const el = event.target as HTMLElement | null;
