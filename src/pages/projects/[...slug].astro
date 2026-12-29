@@ -1,14 +1,14 @@
 ---
 import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { site } from '../../config/site';
+import { site } from '../../config';
 import {
   buildBreadcrumbNode,
   getSiteRoot,
   normalizePathname,
   toAbsoluteUrl,
   type JsonLdNode,
-} from '../../utils/seo';
+} from '../../lib/seo';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => !data.draft);

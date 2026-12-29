@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { getSiteRoot, normalizePathname, toAbsoluteUrl } from '../utils/seo';
+import { getSiteRoot, normalizePathname, toAbsoluteUrl } from '../lib/seo';
 
 const escapeXml = (value: string) =>
   value

@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
-import shotGridPlugin, { galleryDirectivePlugin } from './src/plugins/satteri-shot-grid.mjs';
+import shotGridPlugin, { galleryDirectivePlugin } from './src/lib/satteri-shot-grid.mjs';
 
 // https://astro.build/config
 export default defineConfig({

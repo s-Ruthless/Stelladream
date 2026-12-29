@@ -28,10 +28,10 @@ const projects = defineCollection({
  * - about.md：/about/ 关于页
  * - project-list.md：/projects/ 项目列表页的页头文案
  * - 其他文件：自动生成 /<文件名>/ 自定义页面
- * 页面模板位于 src/templates/page.md，不参与构建。
+ * - 下划线开头的文件不参与构建，页面模板见 _page-template.md
  */
 const pages = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/site-pages' }),
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/site-pages' }),
   schema: z.object({
     title: z.string(),
     description: z.string(),

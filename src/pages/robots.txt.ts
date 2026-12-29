@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getSiteRoot, toAbsoluteUrl } from '../utils/seo';
+import { getSiteRoot, toAbsoluteUrl } from '../lib/seo';
 
 export const GET: APIRoute = ({ site }) => {
   const siteRoot = getSiteRoot(site);
