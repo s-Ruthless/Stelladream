@@ -52,7 +52,8 @@ const initGithubStars = () => {
     const apply = (count: number) => {
       if (!countEl) return;
       countEl.textContent = count.toLocaleString('zh-CN');
-      countEl.hidden = false;
+      el.setAttribute('aria-label', `GitHub Stars ${count}`);
+      el.hidden = false;
     };
 
     const cached = readCache(repo);
@@ -66,7 +67,7 @@ const initGithubStars = () => {
         apply(count);
       })
       .catch(() => {
-        // GitHub API 限流或不可用时保留已有缓存；没有缓存则只显示 Star 按钮
+        // GitHub API 限流或不可用时保留已有缓存；没有缓存则隐藏星数徽标
       })
       .finally(() => window.clearTimeout(timer));
   });

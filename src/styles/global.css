@@ -596,40 +596,34 @@ svg {
   height: 15px;
 }
 
-.btn-star {
-  padding-right: 10px;
-}
-
-.btn-star > svg {
-  color: var(--tone-amber);
-}
-
-.btn-star-count {
+.gh-stars {
+  align-self: center;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 26px;
-  height: 22px;
-  padding: 0 7px;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: var(--surface-2);
+  background: var(--bg-elev);
   color: var(--text-2);
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1;
+  font-size: 0.84rem;
   font-variant-numeric: tabular-nums;
-  transition:
-    color 0.2s var(--ease),
-    background-color 0.2s var(--ease);
 }
 
-.btn-star-count[hidden] {
+.gh-stars[hidden] {
   display: none;
 }
 
-.btn-star:hover .btn-star-count {
-  background: var(--tone-amber-soft);
-  color: var(--tone-amber-ink);
+.gh-stars svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--tone-amber);
+}
+
+.gh-stars strong {
+  font-weight: 600;
 }
 
 /* ---------- hero ---------- */

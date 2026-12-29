@@ -22,6 +22,10 @@ export const site = {
     /** 作者职位，用于 Person 结构化数据 */
     jobTitle: '医院 IT 运维 / 全栈开发者',
   },
+  githubStars: {
+    /** 项目详情页显示 GitHub 仓库实时星数（默认开启） */
+    enabled: true,
+  },
   author: {
     name: 's-Ruthless',
     greeting: '你好，我是',

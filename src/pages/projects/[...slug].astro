@@ -29,7 +29,6 @@ const githubRepoMatch = repo?.match(/^https?:\/\/(?:www\.)?github\.com\/([^/]+)\
 const githubRepo = githubRepoMatch
   ? `${githubRepoMatch[1]}/${githubRepoMatch[2].replace(/\.git$/i, '')}`
   : null;
-const stargazersUrl = githubRepo ? `${repoUrl.replace(/\/+$/, '')}/stargazers` : '';
 const year = date.getFullYear();
 const modifiedDate = updated ?? date;
 const { Content, headings } = await render(project);
@@ -92,22 +91,20 @@ const breadcrumbLd = buildBreadcrumbNode(`${projectUrl}#breadcrumb`, [
         在 GitHub 查看
       </a>
       {
-        githubRepo && (
-          <a
-            class="btn btn-ghost btn-star"
-            href={stargazersUrl}
-            target="_blank"
-            rel="noopener"
+        githubRepo && site.githubStars.enabled && (
+          <span
+            class="gh-stars"
             data-github-stars
             data-repo={githubRepo}
-            title="查看 GitHub Stargazers"
+            title="GitHub Stars"
+            aria-label="GitHub Stars"
+            hidden
           >
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 2.6l2.72 5.51 6.08.88-4.4 4.29 1.04 6.06L12 16.48l-5.44 2.86 1.04-6.06-4.4-4.29 6.08-.88L12 2.6Z" />
             </svg>
-            <span>Star</span>
-            <strong class="btn-star-count" data-github-stars-count hidden>--</strong>
-          </a>
+            <strong data-github-stars-count>--</strong>
+          </span>
         )
       }
       {
