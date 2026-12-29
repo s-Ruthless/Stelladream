@@ -295,15 +295,23 @@
 
     const resize = () => {
       // 星空是柔和的点阵，1.5x 采样足够清晰；限制像素量可明显降低每帧 clear/draw 与合成开销
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = window.innerWidth;
-      height = window.innerHeight;
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const nextWidth = window.innerWidth;
+      const nextHeight = window.innerHeight;
+      // 只有宽度或采样率变化（横竖屏、窗口宽度调整）才需要重新生成银河底图与星点；
+      // 手机软键盘、地址栏显隐只改变高度，直接复用并缩放已生成的底图，避免同步重采样造成卡顿
+      const rebuildBackdrop =
+        !width || Math.abs(nextWidth - width) > 1 || Math.abs(nextDpr - dpr) > 0.01;
+
+      dpr = nextDpr;
+      width = nextWidth;
+      height = nextHeight;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      backdrops = {};
+      if (rebuildBackdrop) backdrops = {};
       buildStars();
       if (reduced) renderStatic();
     };
