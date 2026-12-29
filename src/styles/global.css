@@ -2917,30 +2917,57 @@ body:has(.hero) .to-top {
   .page-projects .site-footer .inner {
     max-width: calc(100% - 40px);
     min-height: 0;
-    padding: 18px 0 22px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
+    padding: 16px 0 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 12px;
+    font-size: 0.82rem;
+  }
+
+  .site-footer .inner > span:first-child,
+  .site-footer .inner > .foot-note {
+    grid-column: 1 / -1;
+  }
+
+  .foot-note {
+    font-size: 0.78rem;
+    line-height: 1.55;
+  }
+
+  .foot-visits {
+    grid-column: 1;
+    grid-row: 3;
+    font-size: 0.78rem;
   }
 
   .home .site-footer .inner {
     max-width: none;
-    padding: 18px 0 20px;
+    padding: 16px 0 18px;
   }
 
   .site-footer .links {
+    grid-column: 2;
+    grid-row: 3;
     margin-left: 0;
-    margin-top: 2px;
-    gap: 2px;
+    margin-top: 0;
+    gap: 0;
+    align-self: center;
   }
 
   .site-footer .links a {
-    padding: 0 10px;
-    gap: 6px;
+    min-height: 40px;
+    padding: 0 8px;
+    gap: 5px;
+    font-size: 0.82rem;
   }
 
   .site-footer .links a:first-child {
     padding-left: 0;
+  }
+
+  .site-footer .links a:last-child {
+    padding-right: 0;
   }
 
   .site-header {
