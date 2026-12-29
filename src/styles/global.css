@@ -3299,6 +3299,205 @@ body:has(.hero) .to-top {
   }
 }
 
+/* ---------- home: 短视口紧凑模式（仅桌面端，不影响手机/平板） ---------- */
+
+/*
+ * 高 DPI / 系统缩放会让桌面 CSS 视口高度变矮，而宽度仍属于桌面断点。
+ * 这里按视口高度流式压缩首页第二屏的纵向留白、封面高度与文字间距；
+ * 若极端视口下内容仍放不下，由 Header 脚本自动降级为自然滚动，避免裁切。
+ */
+@media (min-width: 921px) and (max-height: 860px) {
+  .home .hero {
+    padding-top: clamp(92px, 13vh, 112px);
+    padding-top: clamp(92px, 13svh, 112px);
+    padding-bottom: clamp(22px, 4vh, 34px);
+    padding-bottom: clamp(22px, 4svh, 34px);
+  }
+
+  .home .emblem {
+    width: min(100%, clamp(300px, 54vh, 384px));
+    width: min(100%, clamp(300px, 54svh, 384px));
+  }
+
+  .home .hero h1 {
+    margin-top: clamp(14px, 2.6vh, 24px);
+    margin-top: clamp(14px, 2.6svh, 24px);
+  }
+
+  .home .hero h1 .greet {
+    margin-bottom: clamp(8px, 1.6vh, 14px);
+    margin-bottom: clamp(8px, 1.6svh, 14px);
+  }
+
+  .home .hero .tagline {
+    margin-top: clamp(16px, 2.8vh, 26px);
+    margin-top: clamp(16px, 2.8svh, 26px);
+  }
+
+  .home .hero .actions {
+    margin-top: clamp(18px, 3.6vh, 34px);
+    margin-top: clamp(18px, 3.6svh, 34px);
+  }
+
+  .home .hero-meta .cell {
+    padding-top: clamp(10px, 1.8vh, 15px);
+    padding-top: clamp(10px, 1.8svh, 15px);
+    padding-bottom: clamp(10px, 1.8vh, 15px);
+    padding-bottom: clamp(10px, 1.8svh, 15px);
+  }
+
+  .home-second {
+    padding-top: clamp(68px, 11.2vh, 96px);
+    padding-top: clamp(68px, 11.2svh, 96px);
+  }
+
+  .home-second > .section + .section {
+    margin-top: clamp(12px, 2.8vh, 30px);
+    margin-top: clamp(12px, 2.8svh, 30px);
+  }
+
+  .home-second .section-head {
+    padding-top: clamp(10px, 2.6vh, 22px);
+    padding-top: clamp(10px, 2.6svh, 22px);
+    margin-bottom: clamp(10px, 3vh, 28px);
+    margin-bottom: clamp(10px, 3svh, 28px);
+  }
+
+  .home-second .section-head .label {
+    margin-bottom: clamp(3px, 1.2vh, 10px);
+    margin-bottom: clamp(3px, 1.2svh, 10px);
+  }
+
+  .home-second .project-grid--compact[data-count='1'] .project-card .cover {
+    min-height: clamp(170px, 35vh, 336px);
+    min-height: clamp(170px, 35svh, 336px);
+  }
+
+  .home-second .project-grid--compact[data-count='1'] .project-card .body {
+    gap: clamp(7px, 1.6vh, 14px);
+    gap: clamp(7px, 1.6svh, 14px);
+    padding: clamp(14px, 3.6vh, 34px) clamp(20px, 3vw, 36px);
+    padding: clamp(14px, 3.6svh, 34px) clamp(20px, 3vw, 36px);
+  }
+
+  .home-second .project-grid--compact[data-count='1'] .project-card .card-title {
+    font-size: clamp(1.35rem, calc(1rem + 1.2vh), 1.5rem);
+    font-size: clamp(1.35rem, calc(1rem + 1.2svh), 1.5rem);
+  }
+
+  .home-second .project-grid--compact[data-count='1'] .project-card .summary {
+    font-size: 0.9rem;
+    line-height: 1.62;
+  }
+
+  .home-second .project-grid--compact[data-count='1'] .project-card .card-actions {
+    margin-top: 2px;
+    padding-top: clamp(6px, 1.8vh, 16px);
+    padding-top: clamp(6px, 1.8svh, 16px);
+  }
+
+  .home-second .project-grid--compact[data-count='1'] .project-card .card-link,
+  .home-second .project-grid--compact[data-count='1'] .project-card .btn-github {
+    min-height: 34px;
+    font-size: 0.8rem;
+  }
+
+  .home-second .project-grid--compact[data-count='2'] .project-card .cover {
+    height: clamp(120px, 20vh, 200px);
+    height: clamp(120px, 20svh, 200px);
+  }
+
+  .home-second .project-grid--compact[data-count='3'] .project-card .cover {
+    height: clamp(96px, 16vh, 156px);
+    height: clamp(96px, 16svh, 156px);
+  }
+
+  .home-second .contact-panel {
+    gap: clamp(8px, 2vh, 24px) clamp(20px, 2.4vw, 32px);
+    gap: clamp(8px, 2svh, 24px) clamp(20px, 2.4vw, 32px);
+    padding: clamp(12px, 3.2vh, 32px) clamp(20px, 3vw, 36px);
+    padding: clamp(12px, 3.2svh, 32px) clamp(20px, 3vw, 36px);
+  }
+
+  .home-second .contact-panel h2 {
+    margin-top: clamp(3px, 1.2vh, 10px);
+    margin-top: clamp(3px, 1.2svh, 10px);
+    font-size: clamp(1.3rem, 2.4vw, 1.85rem);
+  }
+
+  .home-second .contact-panel p {
+    margin-top: clamp(2px, 1vh, 8px);
+    margin-top: clamp(2px, 1svh, 8px);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .home .site-footer .inner {
+    padding: clamp(8px, 2.2vh, 22px) 0 clamp(8px, 1.8vh, 18px);
+    padding: clamp(8px, 2.2svh, 22px) 0 clamp(8px, 1.8svh, 18px);
+  }
+}
+
+@media (min-width: 921px) and (max-height: 620px) {
+  .home-second {
+    padding-top: 64px;
+  }
+
+  .home-second .section-head {
+    padding-top: 12px;
+    margin-bottom: 14px;
+  }
+
+  .home-second .project-grid--compact[data-count='1'] .project-card .cover {
+    min-height: clamp(160px, 26vh, 200px);
+    min-height: clamp(160px, 26svh, 200px);
+  }
+
+  .home-second .project-grid--compact[data-count='1'] .project-card .body {
+    gap: 8px;
+    padding: 18px 26px;
+  }
+
+  .home-second .project-grid--compact[data-count='1'] .project-card .card-title {
+    font-size: 1.4rem;
+  }
+
+  .home-second .project-grid--compact[data-count='1'] .project-card .summary {
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+
+  .home-second .project-grid--compact[data-count='1'] .project-card .card-actions {
+    padding-top: 10px;
+  }
+
+  .home-second .project-grid--compact[data-count='1'] .project-card .card-link,
+  .home-second .project-grid--compact[data-count='1'] .project-card .btn-github {
+    min-height: 34px;
+    font-size: 0.8rem;
+  }
+
+  .home-second .contact-panel {
+    gap: 8px 20px;
+    padding: 20px 24px;
+  }
+
+  .home-second .contact-panel h2 {
+    margin-top: 4px;
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  }
+
+  .home-second .contact-panel p {
+    margin-top: 2px;
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
+  .home .site-footer .inner {
+    padding: 8px 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lightbox,
   .lightbox-figure,

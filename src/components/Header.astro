@@ -224,7 +224,9 @@ const isActive = (href: string) =>
         if (!el) return;
         event.preventDefault();
         event.stopPropagation();
-        const top = Math.round(el.getBoundingClientRect().top + window.scrollY - HOME_ANCHOR);
+        const top = Math.round(
+          el.getBoundingClientRect().top + window.scrollY - (el.closest('.home-second') ? homeAnchor() : HOME_ANCHOR),
+        );
         const targetY = Math.max(0, top);
         const isToc = anchor.classList.contains('toc-link');
         let duration: number | undefined;
@@ -256,6 +258,15 @@ const isActive = (href: string) =>
      */
     const HOME_ANCHOR = 96; // 与 #projects 的 scroll-margin-top 一致
     const UP_ZONE = 140; // 向上滚到距离精选项目顶部这么多像素内，直接平滑回顶，避免停在两屏之间的空隙
+
+    // 第二屏顶部内边距会随视口高度压缩，吸附锚点读取实际 padding-top，避免落点偏进首屏
+    const homeAnchor = (): number => {
+      const second = document.querySelector<HTMLElement>('.home-second');
+      if (!second) return HOME_ANCHOR;
+      const paddingTop = Number.parseFloat(getComputedStyle(second).paddingTop);
+      return Number.isFinite(paddingTop) ? paddingTop : HOME_ANCHOR;
+    };
+
     let tweenFrame = 0;
     let animating = false;
 
@@ -302,8 +313,11 @@ const isActive = (href: string) =>
 
     const gateTarget = (): number | null => {
       const projects = document.getElementById('projects');
-      if (!projects || !document.querySelector('.hero')) return null;
-      const top = Math.round(projects.getBoundingClientRect().top + window.scrollY - HOME_ANCHOR);
+      const second = document.querySelector<HTMLElement>('.home-second');
+      if (!projects || !second || !document.querySelector('.hero')) return null;
+      // 极端矮视口或内容过高时第二屏仍超过一屏，解除滚轮/键盘吸附，降级为自然滚动
+      if (second.getBoundingClientRect().height > window.innerHeight + 1) return null;
+      const top = Math.round(projects.getBoundingClientRect().top + window.scrollY - homeAnchor());
       return top > 0 ? top : null;
     };
 
