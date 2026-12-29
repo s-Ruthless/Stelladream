@@ -68,9 +68,4 @@ export const site = {
     contactText: '项目合作、技术交流或者只是打个招呼，都欢迎通过 GitHub 找到我。',
     contactCta: '在 GitHub 上找我',
   },
-  projectsPage: {
-    eyebrow: 'Projects',
-    title: '项目',
-    description: '做过的桌面应用、工具和实验项目，每个项目都附有源码入口。',
-  },
 } as const;

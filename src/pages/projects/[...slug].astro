@@ -23,6 +23,8 @@ interface Props {
 }
 
 const { project } = Astro.props;
+const projectsPage = (await getCollection('projectsPage'))[0];
+const projectsPageTitle = projectsPage?.data.title ?? '项目';
 const { title, summary, tags, repo, demo, date, updated, cover } = project.data;
 const repoUrl = repo ?? site.links.github;
 const githubRepoMatch = repo?.match(/^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/?#]+)/i);
@@ -53,7 +55,7 @@ const projectLd: JsonLdNode = {
 };
 const breadcrumbLd = buildBreadcrumbNode(`${projectUrl}#breadcrumb`, [
   { name: '首页', url: siteRoot },
-  { name: site.projectsPage.title, url: projectsUrl },
+  { name: projectsPageTitle, url: projectsUrl },
   { name: title, url: projectUrl },
 ]);
 ---

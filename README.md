@@ -15,8 +15,9 @@ npm run preview  # 预览生产构建
 
 | 要修改的内容 | 配置文件 |
 | --- | --- |
-| 站名、作者信息、首页 / 项目页文案、导航、社交链接、页脚 | `src/data/site.ts` |
+| 站名、作者信息、首页文案、导航、社交链接、页脚 | `src/data/site.ts` |
 | 关于页内容（标题、简介、联系文案、技术栈） | `src/content/about/about.md` |
+| 项目列表页文案（eyebrow、标题、简介） | `src/content/projects-page/projects.md` |
 | 自定义纯内容页面（标题、简介、正文，自动生成 `/<文件名>/`） | `src/content/pages/<文件名>.md` |
 | 主题默认模式（`light` 浅色 / `dark` 深色 / `system` 跟随系统） | `src/data/site.ts` 的 `theme.mode` |
 | SEO 分享图与作者职位（Open Graph / Twitter / 结构化数据） | `src/data/site.ts` 的 `seo` |
@@ -59,6 +60,20 @@ skills: ['Rust', 'GPUI', 'TypeScript']
 ```
 
 页面标题、副标题、正文、右侧技术栈都会从该文件读取；修改后刷新页面即可看到效果。
+
+## 编辑项目列表页
+
+项目列表页的 eyebrow、标题和简介来自 `src/content/projects-page/projects.md`：
+
+```yaml
+---
+eyebrow: Projects
+title: 项目
+description: 做过的桌面应用、工具和实验项目，每个项目都附有源码入口。
+---
+```
+
+项目卡片、排序和分页仍由 `src/content/projects/*.md` 自动生成，不需要在列表页文件里维护项目列表。
 
 ## 新增自定义页面
 

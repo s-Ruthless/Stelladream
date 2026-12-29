@@ -39,6 +39,19 @@ const about = defineCollection({
 });
 
 /**
+ * 项目列表页集合：页头文案来自 src/content/projects-page/projects.md
+ * 项目卡片由 projects 集合自动生成，不在这里维护。
+ */
+const projectsPage = defineCollection({
+  loader: glob({ pattern: 'projects.md', base: './src/content/projects-page' }),
+  schema: z.object({
+    eyebrow: z.string().default('Projects'),
+    title: z.string(),
+    description: z.string(),
+  }),
+});
+
+/**
  * 自定义纯内容页面集合：每个页面对应 src/content/pages/<路径>.md
  * 文件名决定访问路径，例如 friends.md → /friends/
  */
@@ -53,4 +66,4 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { projects, about, pages };
+export const collections = { projects, projectsPage, about, pages };

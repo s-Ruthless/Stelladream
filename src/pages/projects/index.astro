@@ -2,10 +2,13 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
-import { site } from '../../data/site';
 import { buildBreadcrumbNode, getSiteRoot, toAbsoluteUrl, type JsonLdNode } from '../../utils/seo';
 
 const PER_PAGE = 8;
+
+const projectsPageEntry = (await getCollection('projectsPage'))[0];
+if (!projectsPageEntry) throw new Error('缺少项目列表页配置：请在 src/content/projects-page/projects.md 中编写');
+const { eyebrow, title, description } = projectsPageEntry.data;
 
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order || b.data.date.valueOf() - a.data.date.valueOf(),
@@ -18,8 +21,8 @@ const projectsUrl = toAbsoluteUrl('/projects/', siteRoot);
 const itemListLd: JsonLdNode = {
   '@type': 'ItemList',
   '@id': `${projectsUrl}#project-list`,
-  name: site.projectsPage.title,
-  description: site.projectsPage.description,
+  name: title,
+  description,
   numberOfItems: projects.length,
   itemListElement: projects.map((project, index) => ({
     '@type': 'ListItem',
@@ -30,13 +33,13 @@ const itemListLd: JsonLdNode = {
 };
 const breadcrumbLd = buildBreadcrumbNode(`${projectsUrl}#breadcrumb`, [
   { name: '首页', url: siteRoot },
-  { name: site.projectsPage.title, url: projectsUrl },
+  { name: title, url: projectsUrl },
 ]);
 ---
 
 <BaseLayout
-  title={site.projectsPage.title}
-  description={site.projectsPage.description}
+  title={title}
+  description={description}
   pageClass="page-projects"
   schemaType="CollectionPage"
   jsonLd={[itemListLd, breadcrumbLd]}
@@ -47,11 +50,11 @@ const breadcrumbLd = buildBreadcrumbNode(`${projectsUrl}#breadcrumb`, [
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 2c.6 5.2 3.8 8.4 9 9-5.2.6-8.4 3.8-9 9-.6-5.2-3.8-8.4-9-9 5.2-.6 8.4-3.8 9-9Z" />
         </svg>
-        {site.projectsPage.eyebrow}
+        {eyebrow}
       </span>
-      <h1>{site.projectsPage.title}</h1>
+      <h1>{title}</h1>
     </div>
-    <p>{site.projectsPage.description}</p>
+    <p>{description}</p>
   </section>
 
   <div class="project-pager" id="project-list" data-pager-root>
