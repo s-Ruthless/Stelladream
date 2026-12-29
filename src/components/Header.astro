@@ -6,6 +6,13 @@ const links = site.nav;
 
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+
+const initialThemeLabel =
+  site.theme.mode === 'dark'
+    ? '当前深色模式，点击切换到跟随系统'
+    : site.theme.mode === 'system'
+      ? '当前跟随系统，点击切换到浅色模式'
+      : '当前浅色模式，点击切换到深色模式';
 ---
 
 <header class="site-header" id="site-header" transition:persist="site-header">
@@ -29,7 +36,23 @@ const isActive = (href: string) =>
           </a>
         ))
       }
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="当前浅色模式，点击切换到深色模式" title="当前浅色模式，点击切换到深色模式">
+      <button
+        class="search-toggle"
+        id="search-toggle"
+        type="button"
+        aria-label={site.search.label}
+        title={`${site.search.label} (${site.search.shortcuts.hint})`}
+        aria-haspopup="dialog"
+        aria-controls="search-dialog"
+        aria-expanded="false"
+        aria-keyshortcuts={`Control+${site.search.shortcutKey.toUpperCase()} Meta+${site.search.shortcutKey.toUpperCase()}`}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="m16 16 4.2 4.2"></path>
+        </svg>
+      </button>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label={initialThemeLabel} title={initialThemeLabel}>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"></path>
         </svg>

@@ -1,0 +1,104 @@
+---
+import { site } from '../config';
+
+const { search } = site;
+---
+
+<div
+  class="search-dialog"
+  id="search-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-label={search.dialogLabel}
+  hidden
+>
+  <div class="search-backdrop" data-search-close></div>
+
+  <div class="search-panel" role="document">
+    <div class="search-top">
+      <span class="eyebrow search-eyebrow">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2c.6 5.2 3.8 8.4 9 9-5.2.6-8.4 3.8-9 9-.6-5.2-3.8-8.4-9-9 5.2-.6 8.4-3.8 9-9Z"></path>
+        </svg>
+        {search.eyebrow} · {search.label}
+      </span>
+      <button
+        type="button"
+        class="search-close"
+        data-search-close
+        aria-label={search.closeLabel}
+        title={search.closeLabel}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+    </div>
+
+    <form class="search-form" role="search" data-search-form autocomplete="off">
+      <svg class="search-form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5"></circle>
+        <path d="m16 16 4.2 4.2"></path>
+      </svg>
+      <input
+        class="search-input"
+        id="search-input"
+        type="search"
+        name="q"
+        placeholder={search.placeholder}
+        aria-label={search.label}
+        aria-controls="search-results"
+        aria-autocomplete="list"
+        role="combobox"
+        aria-expanded="false"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+      <button
+        type="button"
+        class="search-clear"
+        data-search-clear
+        aria-label={search.clearLabel}
+        title={search.clearLabel}
+        hidden
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+    </form>
+
+    <div class="search-content" data-search-content>
+      <div class="search-state" data-search-quick>
+        <div class="search-empty-head">
+          <h2 class="search-empty-title">{search.emptyTitle}</h2>
+          <p class="search-empty-hint">{search.emptyHint}</p>
+        </div>
+      </div>
+
+      <div class="search-state" data-search-results-wrap hidden>
+        <div class="search-count" data-search-count role="status" aria-live="polite"></div>
+        <div class="search-results" id="search-results" role="listbox" data-search-results></div>
+      </div>
+
+      <div class="search-state search-state--message" data-search-message hidden>
+        <span class="search-message-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="6.5"></circle>
+            <path d="m16 16 4.2 4.2"></path>
+          </svg>
+        </span>
+        <h2 class="search-empty-title" data-search-message-title></h2>
+        <p class="search-empty-hint" data-search-message-hint></p>
+      </div>
+    </div>
+
+    <div class="search-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> {search.shortcuts.select}</span>
+      <span><kbd>Enter</kbd> {search.shortcuts.open}</span>
+      <span><kbd>Esc</kbd> {search.shortcuts.close}</span>
+      <span class="search-foot-brand">{search.shortcuts.hint}</span>
+    </div>
+  </div>
+</div>

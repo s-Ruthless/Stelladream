@@ -4,6 +4,7 @@ import { getEntry } from 'astro:content';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import StarField from '../components/StarField.astro';
+import SearchDialog from '../components/SearchDialog.astro';
 import { site } from '../config';
 import {
   buildPersonNode,
@@ -176,10 +177,12 @@ const graph = {
       <slot />
     </main>
     {footer && <Footer />}
+    <SearchDialog />
   </body>
 </html>
 
 <script>
   import '../scripts/motion';
   import '../scripts/card-tones';
+  import '../scripts/search';
 </script>

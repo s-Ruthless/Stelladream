@@ -148,6 +148,7 @@
     let raf = 0;
     let last = 0;
     let nextShootAt = 0;
+    let paused = false;
     let theme: 'dark' | 'light' = root.dataset.theme === 'light' ? 'light' : 'dark';
     const pointer = { x: 0.5, y: 0.5 };
     const parallax = { x: 0, y: 0 };
@@ -554,17 +555,45 @@
       drawStars(0);
     };
 
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    const hasOverlayOpen = () =>
+      root.classList.contains('search-open') ||
+      root.classList.contains('lightbox-open') ||
+      document.body.classList.contains('search-open') ||
+      document.body.classList.contains('lightbox-open');
+
+    const startLoop = () => {
+      if (reduced || paused || document.hidden || raf) return;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
+
     const start = () => {
       if (reduced) {
         renderStatic();
         return;
       }
-      last = performance.now();
-      nextShootAt = last + 700;
-      raf = requestAnimationFrame(frame);
+      paused = hasOverlayOpen();
+      if (paused) return;
+      nextShootAt = performance.now() + 700;
+      startLoop();
     };
 
-    const stop = () => cancelAnimationFrame(raf);
+    // 搜索面板或灯箱打开时暂停整屏星空重绘，避免叠加层动画与 Canvas 抢帧
+    const overlayObserver = new MutationObserver(() => {
+      const nextPaused = hasOverlayOpen();
+      if (nextPaused === paused) return;
+      paused = nextPaused;
+      if (paused) stop();
+      else startLoop();
+    });
+    overlayObserver.observe(root, { attributes: true, attributeFilter: ['class'] });
+    overlayObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    cleanups.push(() => overlayObserver.disconnect());
 
     // theme changes
     const themeObserver = new MutationObserver(() => {
@@ -604,10 +633,9 @@
         window.clearTimeout(resizeTimer);
         resizeTimer = window.setTimeout(() => {
           resize();
-          if (!reduced) {
+          if (!reduced && !paused && !document.hidden) {
             stop();
-            last = performance.now();
-            raf = requestAnimationFrame(frame);
+            startLoop();
           }
         }, 150);
       },
@@ -622,8 +650,7 @@
         if (document.hidden) {
           stop();
         } else {
-          last = performance.now();
-          raf = requestAnimationFrame(frame);
+          startLoop();
         }
       },
     );

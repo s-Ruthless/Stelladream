@@ -16,9 +16,9 @@ export const site = {
   favicon: '/favicon.svg',
   theme: {
     /** 默认主题模式：'light' 浅色；'dark' 深色；'system' 跟随系统 */
-    mode: 'light' as ThemeMode,
+    mode: 'dark' as ThemeMode,
     /** 浏览器地址栏 / 移动端状态栏主题色 */
-    color: '#f5f6f8',
+    color: '#0a0c11',
     /** 本地存储主题模式的 key */
     storageKey: 'stelladream-theme',
   },
@@ -72,6 +72,39 @@ export const site = {
     { href: '/projects', label: '项目' },
     { href: '/about', label: '关于' },
   ],
+  search: {
+    /** 顶部搜索按钮与搜索面板文案 */
+    label: '搜索',
+    dialogLabel: '站内搜索',
+    eyebrow: 'Search',
+    placeholder: '搜索项目、页面与关键词…',
+    clearLabel: '清空搜索',
+    closeLabel: '关闭搜索',
+    loading: '正在加载搜索内容…',
+    emptyTitle: '想找点什么？',
+    emptyHint: '可以搜索项目名称、技术栈、正文标题与页面内容。',
+    groups: {
+      project: '项目',
+      page: '页面',
+    },
+    noResultsTitle: '没有找到相关内容',
+    noResultsHint: '换个关键词试试，比如 Rust、SSH 或 Astro。',
+    errorTitle: '搜索内容加载失败',
+    errorHint: '请刷新页面后重试。',
+    resultUnit: '条结果',
+    shortcuts: {
+      select: '选择',
+      open: '打开',
+      close: '关闭',
+      hint: 'Ctrl / ⌘ K 打开',
+    },
+    /** 构建时生成的静态搜索索引地址 */
+    indexUrl: '/search-index.json',
+    /** 单次最多展示的结果数量 */
+    maxResults: 8,
+    /** Ctrl / Cmd + 该键打开搜索 */
+    shortcutKey: 'k',
+  },
   breadcrumb: {
     /** 面包屑中的首页名称 */
     home: '首页',
@@ -112,13 +145,6 @@ export const site = {
     title: '这颗星不在星图里',
     description: '页面可能已经移动、删除，或者链接写错了。回到主轨道，继续看看别的内容吧。',
     primary: { label: '返回首页', href: '/' },
-    secondary: { label: '看看项目', href: '/projects' },
-    quickTitle: '或者从这里继续',
-    quickLinks: [
-      { href: '/projects', label: '项目', note: '桌面应用与实验项目', tone: 'blue' },
-      { href: '/about', label: '关于', note: '了解我和正在做的事', tone: 'teal' },
-      { href: '/', label: '首页', note: '回到梦繁星主页', tone: 'amber' },
-    ],
     visualCaption: 'LOST COORDINATE · 未知坐标',
   },
 } as const;

@@ -34,28 +34,7 @@ const { notFound } = site;
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
         </a>
-        <a class="btn btn-ghost" href={notFound.secondary.href}>
-          {notFound.secondary.label}
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 17 17 7M9 7h8v8" />
-          </svg>
-        </a>
       </div>
-
-      <nav class="not-found-quick" aria-label={notFound.quickTitle}>
-        <span class="not-found-quick-title">{notFound.quickTitle}</span>
-        <div class="not-found-quick-links">
-          {
-            notFound.quickLinks.map((link, i) => (
-              <a class="not-found-quick-link" href={link.href} data-tone={link.tone}>
-                <span class="k">0{i + 1}</span>
-                <span class="t">{link.label}</span>
-                <span class="n">{link.note}</span>
-              </a>
-            ))
-          }
-        </div>
-      </nav>
     </div>
 
     <div class="not-found-visual" data-reveal>
