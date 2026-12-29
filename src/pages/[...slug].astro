@@ -1,6 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config';
 import { buildBreadcrumbNode, getSiteRoot, normalizePathname, toAbsoluteUrl } from '../lib/seo';
 
 export async function getStaticPaths() {
@@ -25,7 +26,7 @@ const { Content } = await render(page);
 const siteRoot = getSiteRoot(Astro.site);
 const pageUrl = toAbsoluteUrl(normalizePathname(`/${page.id}`), siteRoot);
 const breadcrumbLd = buildBreadcrumbNode(`${pageUrl}#breadcrumb`, [
-  { name: '首页', url: siteRoot },
+  { name: site.breadcrumb.home, url: siteRoot },
   { name: title, url: pageUrl },
 ]);
 ---

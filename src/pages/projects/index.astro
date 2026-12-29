@@ -3,8 +3,9 @@ import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { buildBreadcrumbNode, getSiteRoot, toAbsoluteUrl, type JsonLdNode } from '../../lib/seo';
+import { site } from '../../config';
 
-const PER_PAGE = 8;
+const PER_PAGE = site.projects.perPage;
 
 const projectsPageEntry = await getEntry('pages', 'project-list');
 if (!projectsPageEntry) throw new Error('缺少项目列表页配置：请在 src/content/site-pages/project-list.md 中编写');
@@ -32,7 +33,7 @@ const itemListLd: JsonLdNode = {
   })),
 };
 const breadcrumbLd = buildBreadcrumbNode(`${projectsUrl}#breadcrumb`, [
-  { name: '首页', url: siteRoot },
+  { name: site.breadcrumb.home, url: siteRoot },
   { name: title, url: projectsUrl },
 ]);
 ---

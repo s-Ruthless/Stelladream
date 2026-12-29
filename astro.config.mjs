@@ -1,10 +1,11 @@
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import shotGridPlugin, { galleryDirectivePlugin } from './src/lib/satteri-shot-grid.mjs';
+import { site } from './src/config.ts';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://stelladream.vercel.app',
+  site: site.url,
   devToolbar: { enabled: false },
   markdown: {
     // 标准 Markdown 图片在渲染层自动生成截图布局；支持 :::gallery{...} 显式指定模式

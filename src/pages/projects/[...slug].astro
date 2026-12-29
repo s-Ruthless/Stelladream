@@ -54,7 +54,7 @@ const projectLd: JsonLdNode = {
   ...(demo ? { sameAs: [demo] } : {}),
 };
 const breadcrumbLd = buildBreadcrumbNode(`${projectUrl}#breadcrumb`, [
-  { name: '首页', url: siteRoot },
+  { name: site.breadcrumb.home, url: siteRoot },
   { name: projectsPageTitle, url: projectsUrl },
   { name: title, url: projectUrl },
 ]);

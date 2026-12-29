@@ -2,6 +2,7 @@
 title: 关于我
 eyebrow: About
 description: 医院 IT 运维 / 全栈开发者，专注内网系统运维与桌面工具开发。
+updated: 2026-12-29
 skillsTitle: 技术栈
 skills:
   - Rust

@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config';
+
+const { notFound } = site;
+---
+
+<BaseLayout
+  title={`${notFound.code} · ${notFound.documentTitle}`}
+  description={notFound.description}
+  pageClass="page-not-found"
+  noindex={true}
+>
+  <section class="not-found" aria-labelledby="not-found-title">
+    <div class="not-found-copy" data-reveal>
+      <span class="eyebrow">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2c.6 5.2 3.8 8.4 9 9-5.2.6-8.4 3.8-9 9-.6-5.2-3.8-8.4-9-9 5.2-.6 8.4-3.8 9-9Z" />
+        </svg>
+        {notFound.eyebrow}
+      </span>
+
+      <p class="not-found-code" aria-hidden="true">
+        <span>4</span><span class="zero">0</span><span>4</span>
+      </p>
+
+      <h1 id="not-found-title">{notFound.title}</h1>
+      <p class="not-found-desc">{notFound.description}</p>
+
+      <div class="not-found-actions">
+        <a class="btn btn-primary" href={notFound.primary.href}>
+          {notFound.primary.label}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+        <a class="btn btn-ghost" href={notFound.secondary.href}>
+          {notFound.secondary.label}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8" />
+          </svg>
+        </a>
+      </div>
+
+      <nav class="not-found-quick" aria-label={notFound.quickTitle}>
+        <span class="not-found-quick-title">{notFound.quickTitle}</span>
+        <div class="not-found-quick-links">
+          {
+            notFound.quickLinks.map((link, i) => (
+              <a class="not-found-quick-link" href={link.href} data-tone={link.tone}>
+                <span class="k">0{i + 1}</span>
+                <span class="t">{link.label}</span>
+                <span class="n">{link.note}</span>
+              </a>
+            ))
+          }
+        </div>
+      </nav>
+    </div>
+
+    <div class="not-found-visual" data-reveal>
+      <svg class="not-found-orbit" viewBox="0 0 420 420" fill="none" aria-hidden="true">
+        <circle cx="210" cy="210" r="176" stroke="var(--border-strong)" stroke-width="1.2" />
+        <circle class="orbit-dash" cx="210" cy="210" r="132" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2 8" />
+        <ellipse cx="210" cy="210" rx="196" ry="72" transform="rotate(-28 210 210)" stroke="var(--tone-blue-border)" stroke-width="1.2" />
+        <ellipse cx="210" cy="210" rx="196" ry="72" transform="rotate(40 210 210)" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 7" />
+        <path d="M210 34v22M210 364v22M34 210h22M364 210h22" stroke="var(--border-strong)" stroke-width="1" />
+        <circle cx="210" cy="210" r="48" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+        <path d="M210 190c.7 8.6 6.4 14.3 15 15-8.6.7-14.3 6.4-15 15-.7-8.6-6.4-14.3-15-15 8.6-.7 14.3-6.4 15-15Z" fill="var(--accent)" />
+        <circle cx="360" cy="128" r="6" fill="var(--tone-teal)" />
+        <circle cx="82" cy="294" r="4.5" fill="var(--tone-amber)" />
+        <circle cx="128" cy="106" r="3.5" fill="var(--tone-rose)" />
+        <path d="M350 252v14M343 259h14M96 168v10M91 173h10" stroke="var(--border-strong)" stroke-width="1.4" stroke-linecap="round" />
+      </svg>
+
+      <div class="not-found-visual-meta">
+        <span>{notFound.visualCaption}</span>
+        <span>{notFound.code}</span>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

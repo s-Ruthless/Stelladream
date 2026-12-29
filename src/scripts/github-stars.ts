@@ -1,6 +1,11 @@
-const CACHE_PREFIX = 'stelladream:github-stars:';
-const CACHE_TTL = 5 * 60 * 1000;
-const REQUEST_TIMEOUT = 8000;
+import { site } from '../config';
+
+const {
+  apiBase: GITHUB_API_BASE,
+  cachePrefix: CACHE_PREFIX,
+  cacheTtlMs: CACHE_TTL,
+  requestTimeoutMs: REQUEST_TIMEOUT,
+} = site.githubStars;
 
 interface CachedStars {
   count: number;
@@ -29,7 +34,7 @@ const writeCache = (repo: string, count: number) => {
 };
 
 const fetchStars = async (repo: string, signal: AbortSignal): Promise<number> => {
-  const response = await fetch(`https://api.github.com/repos/${repo}`, {
+  const response = await fetch(`${GITHUB_API_BASE}/repos/${repo}`, {
     headers: { Accept: 'application/vnd.github+json' },
     cache: 'no-store',
     signal,
@@ -51,7 +56,7 @@ const initGithubStars = () => {
     const countEl = el.querySelector<HTMLElement>('[data-github-stars-count]');
     const apply = (count: number) => {
       if (!countEl) return;
-      countEl.textContent = count.toLocaleString('zh-CN');
+      countEl.textContent = count.toLocaleString(site.lang);
       el.setAttribute('aria-label', `GitHub Stars ${count}`);
       el.hidden = false;
     };

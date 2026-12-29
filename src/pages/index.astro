@@ -10,7 +10,7 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
 );
 
 const featured = projects.filter((p) => p.data.featured);
-const shownProjects = (featured.length > 0 ? featured : projects).slice(0, 4);
+const shownProjects = (featured.length > 0 ? featured : projects).slice(0, site.home.featuredLimit);
 
 const dialTicks = Array.from({ length: 72 }, (_, i) => {
   const angle = (i * 5 * Math.PI) / 180;
@@ -120,7 +120,7 @@ const dialTicks = Array.from({ length: 72 }, (_, i) => {
           </defs>
           <text>
             <textPath href="#em-ring-path" startOffset="0" textLength="968" lengthAdjust="spacing">
-              {Array.from({ length: 3 }, () => `${site.name.toUpperCase()} · ${site.nameZh} · DREAM IN STARS`).join(' · ')} ·
+              {Array.from({ length: 3 }, () => `${site.name.toUpperCase()} · ${site.nameZh} · ${site.home.emblemTagline}`).join(' · ')} ·
             </textPath>
           </text>
         </svg>
@@ -150,19 +150,19 @@ const dialTicks = Array.from({ length: 72 }, (_, i) => {
 
     <div class="hero-meta" data-hero-item>
       <div class="cell">
-        <span class="k">所在</span>
+        <span class="k">{site.home.heroMeta.location}</span>
         <span class="v">{site.author.location}</span>
       </div>
       <div class="cell">
-        <span class="k">关注</span>
+        <span class="k">{site.home.heroMeta.focus}</span>
         <span class="v">{site.author.focus}</span>
       </div>
       <div class="cell">
-        <span class="k">技术栈</span>
+        <span class="k">{site.home.heroMeta.stack}</span>
         <span class="v">{site.author.stack}</span>
       </div>
-      <a class="cell cell-more" href="#projects" aria-label="向下滚动查看精选项目">
-        项目精选
+      <a class="cell cell-more" href="#projects" aria-label={site.home.heroMeta.projectsAriaLabel}>
+        {site.home.heroMeta.projects}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 5v14M6 13l6 6 6-6" />
         </svg>

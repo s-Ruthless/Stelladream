@@ -40,23 +40,30 @@ public/
 | 关于页内容（标题、简介、联系文案、技术栈） | `src/content/site-pages/about.md` |
 | 项目列表页文案（eyebrow、标题、简介） | `src/content/site-pages/project-list.md` |
 | 自定义纯内容页面（标题、简介、正文，自动生成 `/<文件名>/`） | `src/content/site-pages/<文件名>.md`（模板：`src/content/site-pages/_page-template.md`） |
+| 站点域名 | `src/config.ts` 的 `url`（`astro.config.mjs` 自动引用） |
 | 主题默认模式（`light` 浅色 / `dark` 深色 / `system` 跟随系统） | `src/config.ts` 的 `theme.mode` |
-| SEO 分享图与作者职位（Open Graph / Twitter / 结构化数据） | `src/config.ts` 的 `seo` |
+| 地址栏主题色 / 主题本地存储 key | `src/config.ts` 的 `theme.color`、`theme.storageKey` |
+| 网站图标路径 | `src/config.ts` 的 `favicon`（文件放在 `public/favicon.svg`） |
+| SEO 分享图、分享图 alt 模板与作者职位（Open Graph / Twitter / 结构化数据） | `src/config.ts` 的 `seo` |
 | 底部访问量计数器（真实公共计数接口） | `src/config.ts` 的 `footer.visits` |
-| 项目详情页 GitHub Star 数开关（默认开启）与仓库来源 | `src/config.ts` 的 `githubStars.enabled`、项目 frontmatter 的 `repo` |
-| 站点域名 | `astro.config.mjs` 的 `site` |
+| 项目详情页 GitHub Star 数开关、API 地址、缓存与超时（默认开启） | `src/config.ts` 的 `githubStars`、项目 frontmatter 的 `repo` |
+| 首页首屏信息标签、星球外圈文案、精选项目标题与数量 | `src/config.ts` 的 `home` |
+| 面包屑首页名称 | `src/config.ts` 的 `breadcrumb.home` |
+| 项目列表每页数量 | `src/config.ts` 的 `projects.perPage` |
 | 项目内容（标题、简介、标签、链接、精选、排序） | `src/content/projects/<文件名>.md` |
 | 项目字段规则（必填项、默认值） | `src/content.config.ts` |
 | 主题配色（浅色 / 深色背景、文字、主色、卡片辅色、圆角、最大宽度） | `src/styles/global.css` 顶部的 `:root` 与 `:root[data-theme='dark']` |
 | 项目卡片随机色板 | `src/scripts/card-tones.ts` 的 `TONES` |
 | 星空 / 银河背景（星点数量、密度、配色） | `src/components/StarField.astro` |
 | 3D 星球（贴图、转速、倾角、光照） | `src/scripts/planet.ts` 与贴图 `src/assets/planet-map.png` |
-| 网站图标 | `public/favicon.svg` |
+| 网站图标文件 | `public/favicon.svg` |
 | 首页滚动吸附、导航与主题切换 | `src/components/Header.astro`、`src/scripts/motion.ts` |
 | 构建命令、Node 版本 | `package.json` |
 | Vercel 构建与输出目录 | `vercel.json` |
 
 访客可通过右上角主题按钮在浅色、深色、跟随系统三种模式间循环切换，选择会保存在浏览器本地；首次访问使用 `theme.mode` 配置的默认模式。
+
+`/sitemap.xml` 由 `src/pages/sitemap.xml.ts` 自动生成，会收录首页、项目列表、关于页、自定义页面和项目详情，并附带 `lastmod`、`changefreq`、`priority`，以及项目封面和正文截图的 `image:loc`、`image:title`、`image:caption`；新增页面或项目后无需手动维护。
 
 ## 编辑关于页
 

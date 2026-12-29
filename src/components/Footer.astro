@@ -35,6 +35,8 @@ const year = new Date().getFullYear();
 </footer>
 
 <script>
+  import { site } from '../config';
+
   const initFooterVisits = () => {
     const el = document.querySelector<HTMLElement>('[data-footer-visits]');
     if (!el || el.dataset.visitsReady === '1') return;
@@ -51,7 +53,7 @@ const year = new Date().getFullYear();
         const count = Number(data?.value);
         if (!Number.isFinite(count)) return;
         const countEl = el.querySelector<HTMLElement>('[data-footer-visits-count]');
-        if (countEl) countEl.textContent = count.toLocaleString('zh-CN');
+        if (countEl) countEl.textContent = count.toLocaleString(site.lang);
         el.hidden = false;
       })
       .catch(() => {

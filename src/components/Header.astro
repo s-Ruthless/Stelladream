@@ -54,10 +54,11 @@ const isActive = (href: string) =>
 
 <script>
   import { animate, scroll } from 'motion';
+  import { site } from '../config';
 
   const root = document.documentElement;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const THEME_KEY = 'stelladream-theme';
+  const THEME_KEY = site.theme.storageKey;
 
   type ThemeMode = 'light' | 'dark' | 'system';
   const THEME_MODES: ThemeMode[] = ['light', 'dark', 'system'];

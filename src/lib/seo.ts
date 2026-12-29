@@ -4,7 +4,7 @@ export type JsonLdNode = Record<string, unknown>;
 
 /** 生成站点根地址（带结尾斜杠），用于 canonical、分享图与结构化数据。 */
 export const getSiteRoot = (siteUrl: URL | string | undefined): string => {
-  const base = siteUrl ?? 'https://stelladream.vercel.app';
+  const base = siteUrl ?? site.url;
   return new URL('/', base).toString();
 };
 

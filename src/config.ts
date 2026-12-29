@@ -10,21 +10,43 @@ export const site = {
   title: 'Stelladream · 梦繁星',
   description: 'Stelladream（梦繁星）— 个人项目与技术作品集。',
   lang: 'zh-CN',
+  /** 站点正式域名：统一供 astro.config、canonical、sitemap、分享图与结构化数据使用 */
+  url: 'https://moeao.cn',
+  /** 站点图标路径（放在 public/ 下） */
+  favicon: '/favicon.svg',
   theme: {
     /** 默认主题模式：'light' 浅色；'dark' 深色；'system' 跟随系统 */
     mode: 'light' as ThemeMode,
+    /** 浏览器地址栏 / 移动端状态栏主题色 */
+    color: '#f5f6f8',
+    /** 本地存储主题模式的 key */
+    storageKey: 'stelladream-theme',
   },
   seo: {
     /** 默认社交分享图（建议 1200×630，放在 public/images/ 下） */
     defaultImage: '/images/og-image.png',
     defaultImageWidth: 1200,
     defaultImageHeight: 630,
+    /** 默认分享图 alt 模板，{title} 会替换为页面标题 */
+    defaultImageAlt: '{title} 预览图',
     /** 作者职位，用于 Person 结构化数据 */
     jobTitle: '医院 IT 运维 / 全栈开发者',
   },
   githubStars: {
     /** 项目详情页显示 GitHub 仓库实时星数（默认开启） */
     enabled: true,
+    /** GitHub API 基地址 */
+    apiBase: 'https://api.github.com',
+    /** sessionStorage 缓存 key 前缀 */
+    cachePrefix: 'stelladream:github-stars:',
+    /** 星数缓存时间（毫秒） */
+    cacheTtlMs: 5 * 60 * 1000,
+    /** 请求超时时间（毫秒） */
+    requestTimeoutMs: 8000,
+  },
+  projects: {
+    /** 项目列表页每页展示数量 */
+    perPage: 8,
   },
   author: {
     name: 's-Ruthless',
@@ -50,6 +72,10 @@ export const site = {
     { href: '/projects', label: '项目' },
     { href: '/about', label: '关于' },
   ],
+  breadcrumb: {
+    /** 面包屑中的首页名称 */
+    home: '首页',
+  },
   footer: {
     note: 'Dream in stars — 记录代码与作品',
     visits: {
@@ -59,6 +85,17 @@ export const site = {
     },
   },
   home: {
+    /** 首页精选项目最多展示数量 */
+    featuredLimit: 4,
+    /** 首页星球外圈环绕文字 */
+    emblemTagline: 'DREAM IN STARS',
+    heroMeta: {
+      location: '所在',
+      focus: '关注',
+      stack: '技术栈',
+      projects: '项目精选',
+      projectsAriaLabel: '向下滚动查看精选项目',
+    },
     cta: { label: '查看项目', href: '/projects' },
     projectsLabel: 'Projects',
     projectsTitle: '精选项目',
@@ -67,5 +104,21 @@ export const site = {
     contactTitle: '想聊聊？',
     contactText: '项目合作、技术交流或者只是打个招呼，都欢迎通过 GitHub 找到我。',
     contactCta: '在 GitHub 上找我',
+  },
+  notFound: {
+    documentTitle: '页面未找到',
+    eyebrow: 'Error · 404',
+    code: '404',
+    title: '这颗星不在星图里',
+    description: '页面可能已经移动、删除，或者链接写错了。回到主轨道，继续看看别的内容吧。',
+    primary: { label: '返回首页', href: '/' },
+    secondary: { label: '看看项目', href: '/projects' },
+    quickTitle: '或者从这里继续',
+    quickLinks: [
+      { href: '/projects', label: '项目', note: '桌面应用与实验项目', tone: 'blue' },
+      { href: '/about', label: '关于', note: '了解我和正在做的事', tone: 'teal' },
+      { href: '/', label: '首页', note: '回到梦繁星主页', tone: 'amber' },
+    ],
+    visualCaption: 'LOST COORDINATE · 未知坐标',
   },
 } as const;

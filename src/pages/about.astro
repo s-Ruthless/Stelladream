@@ -12,7 +12,7 @@ const { title, eyebrow, description, skillsTitle, skills } = aboutEntry.data;
 const siteRoot = getSiteRoot(Astro.site);
 const aboutUrl = toAbsoluteUrl('/about/', siteRoot);
 const breadcrumbLd = buildBreadcrumbNode(`${aboutUrl}#breadcrumb`, [
-  { name: '首页', url: siteRoot },
+  { name: site.breadcrumb.home, url: siteRoot },
   { name: title, url: aboutUrl },
 ]);
 ---
