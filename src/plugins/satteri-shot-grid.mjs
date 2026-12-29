@@ -111,7 +111,7 @@ const extractParagraphImages = (node) => {
 
 const textValue = (value) => (typeof value === 'string' ? value.trim() : '');
 
-const createFigure = (img, wide) => {
+const createFigure = (img) => {
   const sourceProps = img.properties ?? {};
   const title = textValue(sourceProps.title);
   const alt = textValue(sourceProps.alt);
@@ -129,6 +129,7 @@ const createFigure = (img, wide) => {
     properties.height = size.height;
   }
 
+  const ratio = size && size.height ? size.width / size.height : 1.6;
   const imgNode = { type: 'element', tagName: 'img', properties, children: [] };
   const children = [imgNode];
   if (caption) {
@@ -143,22 +144,66 @@ const createFigure = (img, wide) => {
   return {
     type: 'element',
     tagName: 'figure',
-    properties: { className: wide ? ['shot', 'shot--wide'] : ['shot'] },
+    properties: {
+      className: ['shot'],
+      style: `--shot-ratio: ${ratio.toFixed(4)}`,
+    },
     children,
   };
 };
 
-const createGrid = (images) => ({
+/**
+ * 多图时按 2 / 3 / 2 的节奏分行，类似轻量杂志拼贴：
+ * 单张图片自成一行通栏；多张按 2 / 3 / 2 依次分组，行内按原图宽高比分配宽度并保持等高。
+ */
+const planRows = (count) => {
+  if (count <= 3) return [count];
+  const rows = [];
+  const cadence = [2, 3, 2];
+  let left = count;
+  let index = 0;
+  while (left > 0) {
+    if (left <= 3) {
+      rows.push(left);
+      break;
+    }
+    const take = cadence[index % cadence.length];
+    rows.push(take);
+    left -= take;
+    index += 1;
+  }
+  return rows;
+};
+
+const createRow = (images) => ({
   type: 'element',
   tagName: 'div',
-  properties: { className: ['shot-grid'] },
-  children: images.map((img, index) => createFigure(img, index === 0)),
+  properties: { className: ['shot-row'] },
+  children: images.map(createFigure),
 });
+
+const createGrid = (images) => {
+  const counts = planRows(images.length);
+  const rows = [];
+  let cursor = 0;
+  for (const count of counts) {
+    rows.push(createRow(images.slice(cursor, cursor + count)));
+    cursor += count;
+  }
+  return {
+    type: 'element',
+    tagName: 'div',
+    properties: {
+      className: images.length === 1 ? ['shot-grid', 'shot-grid--single'] : ['shot-grid'],
+    },
+    children: rows,
+  };
+};
 
 /**
  * Sätteri HAST 渲染插件：截图布局
  * - 作者只用标准 Markdown 图片语法书写，图片放进连续段落即可自动成组
- * - 每组第一张图片通栏（shot--wide），其余两张一排
+ * - 单张图片通栏展示；多张图片按 2 / 3 / 2 的行节奏与原始宽高比铺满宽度
  * - title 作为图注，没有 title 时回退到 alt
  * - 自动补懒加载、解码方式与 public 图片的真实宽高，宽高读取失败时交给浏览器处理
  */

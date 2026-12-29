@@ -2042,30 +2042,27 @@ main > .section {
   scroll-margin-top: 100px;
 }
 
-/* 项目详情：截图预览网格 */
+/* 项目详情：截图预览（单图通栏，多图按行比例排布） */
 .article .prose .shot-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 16px;
   margin: 20px 0 6px;
 }
 
+.article .prose .shot-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
 .article .prose .shot-grid .shot {
+  flex: var(--shot-ratio, 1.6) 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin: 0;
-}
-
-.article .prose .shot-grid .shot--wide {
-  grid-column: 1 / -1;
-}
-
-/* 首图通栏后若剩余图片为奇数，最后一张居中对齐，避免末尾留下空位 */
-.article .prose .shot-grid .shot:last-child:nth-child(even) {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: calc((100% - 16px) / 2);
 }
 
 .article .prose .shot-grid img {
@@ -3009,17 +3006,12 @@ body:has(.hero) .to-top {
     height: auto;
   }
 
-  .article .prose .shot-grid {
-    grid-template-columns: 1fr;
+  .article .prose .shot-row {
+    flex-direction: column;
   }
 
-  .article .prose .shot-grid .shot--wide {
-    grid-column: auto;
-  }
-
-  .article .prose .shot-grid .shot:last-child:nth-child(even) {
-    grid-column: auto;
-    justify-self: stretch;
+  .article .prose .shot-grid .shot {
+    flex: none;
     width: 100%;
   }
 
