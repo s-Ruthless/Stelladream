@@ -16,6 +16,9 @@ npm run preview  # 预览生产构建
 | 要修改的内容 | 配置文件 |
 | --- | --- |
 | 站名、作者信息、首页 / 关于页 / 项目页文案、导航、社交链接、页脚 | `src/data/site.ts` |
+| 主题默认模式（`light` 浅色 / `dark` 深色 / `system` 跟随系统） | `src/data/site.ts` 的 `theme.mode` |
+
+访客可通过右上角主题按钮在浅色、深色、跟随系统三种模式间循环切换，选择会保存在浏览器本地；首次访问使用 `theme.mode` 配置的默认模式。
 | 站点域名 | `astro.config.mjs` 的 `site` |
 | 项目内容（标题、简介、标签、链接、精选、排序） | `src/content/projects/<文件名>.md` |
 | 项目字段规则（必填项、默认值） | `src/content.config.ts` |

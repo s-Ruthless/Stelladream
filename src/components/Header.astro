@@ -29,13 +29,17 @@ const isActive = (href: string) =>
           </a>
         ))
       }
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换到暗色模式" title="切换到暗色模式" aria-pressed="false">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="当前浅色模式，点击切换到深色模式" title="当前浅色模式，点击切换到深色模式">
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"></path>
         </svg>
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4"></circle>
           <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+        </svg>
+        <svg class="icon-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+          <path d="M8 20h8M12 16v4"></path>
         </svg>
       </button>
     </nav>
@@ -55,27 +59,43 @@ const isActive = (href: string) =>
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const THEME_KEY = 'stelladream-theme';
 
-  const savedTheme = (): 'light' | 'dark' => {
+  type ThemeMode = 'light' | 'dark' | 'system';
+  const THEME_MODES: ThemeMode[] = ['light', 'dark', 'system'];
+  const isThemeMode = (value: unknown): value is ThemeMode =>
+    typeof value === 'string' && (THEME_MODES as string[]).includes(value);
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+  const storedTheme = (): ThemeMode => {
     try {
-      return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
-    } catch {
-      return 'light';
-    }
+      const saved = localStorage.getItem(THEME_KEY);
+      if (isThemeMode(saved)) return saved;
+    } catch {}
+    return isThemeMode(root.dataset.themeDefault) ? root.dataset.themeDefault : 'light';
   };
 
-  const applyTheme = (theme: 'light' | 'dark', persist = false) => {
-    root.dataset.theme = theme;
+  const resolveTheme = (mode: ThemeMode): 'light' | 'dark' =>
+    mode === 'system' ? (systemDark.matches ? 'dark' : 'light') : mode;
+
+  const themeCopy: Record<ThemeMode, { current: string; next: string }> = {
+    light: { current: '当前浅色模式', next: '切换到深色模式' },
+    dark: { current: '当前深色模式', next: '切换到跟随系统' },
+    system: { current: '当前跟随系统', next: '切换到浅色模式' },
+  };
+
+  const applyTheme = (mode: ThemeMode, persist = false) => {
+    root.dataset.themeMode = mode;
+    root.dataset.theme = resolveTheme(mode);
     if (persist) {
       try {
-        localStorage.setItem(THEME_KEY, theme);
+        localStorage.setItem(THEME_KEY, mode);
       } catch {}
     }
     const btn = document.getElementById('theme-toggle');
     if (btn) {
-      const label = theme === 'light' ? '切换到暗色模式' : '切换到亮色模式';
+      const copy = themeCopy[mode];
+      const label = `${copy.current}，点击${copy.next}`;
       btn.setAttribute('aria-label', label);
       btn.setAttribute('title', label);
-      btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
     }
   };
 
@@ -85,7 +105,7 @@ const isActive = (href: string) =>
    */
   const syncRoot = () => {
     root.classList.add('js');
-    applyTheme(savedTheme());
+    applyTheme(storedTheme());
   };
   syncRoot();
   document.addEventListener('astro:after-swap', syncRoot);
@@ -125,6 +145,18 @@ const isActive = (href: string) =>
   if (!window.__sdHeaderBound) {
     window.__sdHeaderBound = true;
 
+    const onSystemThemeChange = () => {
+      if (root.dataset.themeMode === 'system') applyTheme('system');
+    };
+    const legacySystemDark = systemDark as unknown as {
+      addListener?: (listener: () => void) => void;
+    };
+    if (typeof systemDark.addEventListener === 'function') {
+      systemDark.addEventListener('change', onSystemThemeChange);
+    } else {
+      legacySystemDark.addListener?.(onSystemThemeChange);
+    }
+
     let boundBar: HTMLElement | null = null;
     const bindProgress = () => {
       const bar = document.getElementById('scroll-progress');
@@ -154,7 +186,10 @@ const isActive = (href: string) =>
 
       const toggleBtn = target.closest<HTMLElement>('#theme-toggle');
       if (toggleBtn) {
-        const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+        const current: ThemeMode = isThemeMode(root.dataset.themeMode)
+          ? root.dataset.themeMode
+          : storedTheme();
+        const next: ThemeMode = current === 'light' ? 'dark' : current === 'dark' ? 'system' : 'light';
         applyTheme(next, true);
         if (!reduced) {
           try {

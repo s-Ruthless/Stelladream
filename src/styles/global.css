@@ -458,7 +458,8 @@ svg {
   height: 17px;
 }
 
-.theme-toggle .icon-moon {
+.theme-toggle .icon-moon,
+.theme-toggle .icon-system {
   display: none;
 }
 
@@ -466,12 +467,17 @@ svg {
   display: block;
 }
 
-:root[data-theme='dark'] .theme-toggle .icon-moon {
+:root[data-theme-mode='dark'] .theme-toggle .icon-sun,
+:root[data-theme-mode='system'] .theme-toggle .icon-sun {
+  display: none;
+}
+
+:root[data-theme-mode='dark'] .theme-toggle .icon-moon {
   display: block;
 }
 
-:root[data-theme='dark'] .theme-toggle .icon-sun {
-  display: none;
+:root[data-theme-mode='system'] .theme-toggle .icon-system {
+  display: block;
 }
 
 .to-top {

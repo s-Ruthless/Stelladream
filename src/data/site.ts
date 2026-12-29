@@ -1,5 +1,7 @@
+export type ThemeMode = 'light' | 'dark' | 'system';
+
 /**
- * 全站统一配置文件：站名、作者信息、首页 / 关于页 / 项目页文案、导航与页脚。
+ * 全站统一配置文件：站名、主题模式、作者信息、首页 / 关于页 / 项目页文案、导航与页脚。
  * 改这里即可同步到 Header、Footer、首页、关于页等所有位置。
  */
 export const site = {
@@ -8,6 +10,10 @@ export const site = {
   title: 'Stelladream · 梦繁星',
   description: 'Stelladream（梦繁星）— 个人项目与技术作品集。',
   lang: 'zh-CN',
+  theme: {
+    /** 默认主题模式：'light' 浅色；'dark' 深色；'system' 跟随系统 */
+    mode: 'light' as ThemeMode,
+  },
   author: {
     name: 's-Ruthless',
     greeting: '你好，我是',

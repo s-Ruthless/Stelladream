@@ -21,10 +21,16 @@ const {
 } = Astro.props;
 
 const fullTitle = title.includes(site.nameZh) ? title : `${title} · ${site.name}`;
+const defaultTheme = site.theme.mode === 'dark' ? 'dark' : 'light';
 ---
 
 <!doctype html>
-<html lang={site.lang} data-theme="light">
+<html
+  lang={site.lang}
+  data-theme={defaultTheme}
+  data-theme-mode={site.theme.mode}
+  data-theme-default={site.theme.mode}
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -39,12 +45,24 @@ const fullTitle = title.includes(site.nameZh) ? title : `${title} · ${site.name
       (() => {
         const root = document.documentElement;
         root.classList.add('js');
+        const modes = ['light', 'dark', 'system'];
+        const fallback = modes.includes(root.dataset.themeDefault)
+          ? root.dataset.themeDefault
+          : 'light';
+        let mode = fallback;
         try {
           const saved = localStorage.getItem('stelladream-theme');
-          if (saved === 'light' || saved === 'dark') {
-            root.dataset.theme = saved;
-          }
+          if (modes.includes(saved)) mode = saved;
         } catch {}
+        let effective = mode;
+        if (mode === 'system') {
+          effective =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        }
+        root.dataset.themeMode = mode;
+        root.dataset.theme = effective;
       })();
     </script>
   </head>
