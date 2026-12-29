@@ -1,6 +1,16 @@
 # Stelladream · 梦繁星
 
-个人网站与项目作品集，基于 Astro 7 自建主题。
+个人网站与项目作品集，基于 Astro 7 自建主题。站点地址：[https://moeao.cn](https://moeao.cn)。
+
+## 功能特性
+
+- 首页 Canvas 星空、银河与自转 3D 星球背景，桌面端两屏滚动吸附
+- 项目列表与 Markdown 项目详情页，支持文章目录、多图拼贴布局与图片灯箱
+- 构建时生成静态搜索索引，支持站内搜索（`Ctrl / ⌘ K` 或 `/` 打开）
+- 浅色 / 深色两种主题模式，默认深色并记住访客选择
+- 自定义 404 页面、响应式移动端适配
+- SEO：canonical、Open Graph、Twitter Card、JSON-LD 结构化数据、`sitemap.xml`、`robots.txt`
+- 项目详情页 GitHub Star 徽标与页脚访问量统计
 
 ## 本地开发
 
@@ -41,7 +51,7 @@ public/
 | 项目列表页文案（eyebrow、标题、简介） | `src/content/site-pages/project-list.md` |
 | 自定义纯内容页面（标题、简介、正文，自动生成 `/<文件名>/`） | `src/content/site-pages/<文件名>.md`（模板：`src/content/site-pages/_page-template.md`） |
 | 站点域名 | `src/config.ts` 的 `url`（`astro.config.mjs` 自动引用） |
-| 主题默认模式（`light` 浅色 / `dark` 深色 / `system` 跟随系统） | `src/config.ts` 的 `theme.mode` |
+| 主题默认模式（`light` 浅色 / `dark` 深色，默认 `dark`） | `src/config.ts` 的 `theme.mode` |
 | 地址栏主题色 / 主题本地存储 key | `src/config.ts` 的 `theme.color`、`theme.storageKey` |
 | 网站图标路径 | `src/config.ts` 的 `favicon`（文件放在 `public/favicon.svg`） |
 | SEO 分享图、分享图 alt 模板与作者职位（Open Graph / Twitter / 结构化数据） | `src/config.ts` 的 `seo` |
@@ -50,6 +60,8 @@ public/
 | 首页首屏信息标签、星球外圈文案、精选项目标题与数量 | `src/config.ts` 的 `home` |
 | 面包屑首页名称 | `src/config.ts` 的 `breadcrumb.home` |
 | 项目列表每页数量 | `src/config.ts` 的 `projects.perPage` |
+| 站内搜索文案、结果数量、快捷键与索引地址 | `src/config.ts` 的 `search` |
+| 404 页面文案与按钮 | `src/config.ts` 的 `notFound` |
 | 项目内容（标题、简介、标签、链接、精选、排序） | `src/content/projects/<文件名>.md` |
 | 项目字段规则（必填项、默认值） | `src/content.config.ts` |
 | 主题配色（浅色 / 深色背景、文字、主色、卡片辅色、圆角、最大宽度） | `src/styles/global.css` 顶部的 `:root` 与 `:root[data-theme='dark']` |
@@ -61,7 +73,7 @@ public/
 | 构建命令、Node 版本 | `package.json` |
 | Vercel 构建与输出目录 | `vercel.json` |
 
-访客可通过右上角主题按钮在浅色、深色、跟随系统三种模式间循环切换，选择会保存在浏览器本地；首次访问使用 `theme.mode` 配置的默认模式。
+访客可通过右上角主题按钮在浅色、深色两种模式间切换，选择会保存在浏览器本地；首次访问使用 `theme.mode` 配置的默认模式。
 
 `/sitemap.xml` 由 `src/pages/sitemap.xml.ts` 自动生成，会收录首页、项目列表、关于页、自定义页面和项目详情，并附带 `lastmod`、`changefreq`、`priority`，以及项目封面和正文截图的 `image:loc`、`image:title`、`image:caption`；新增页面或项目后无需手动维护。
 
@@ -181,3 +193,17 @@ order: 3                        # 排序，小的在前
 ## 部署
 
 纯静态站点，推送到 GitHub 后在 Vercel 导入仓库即可自动构建部署：框架预设 Astro，构建命令 `npm run build`，输出目录 `dist`（已写入 `vercel.json`，Vercel 会直接识别）。仓库：`https://github.com/s-Ruthless/Stelladream`。
+
+## 开源许可证
+
+本项目源码基于 [MIT License](./LICENSE) 开源，Copyright (c) 2026 s-Ruthless。
+
+## 免责声明
+
+本项目为个人作品集与技术分享站点，站内所有内容仅供参考与交流，不构成任何专业建议、商业承诺或投资建议。
+
+站点中的项目介绍、代码示例、配置说明及外部链接均按“现状”提供，作者会尽力维护，但不保证内容的准确性、完整性、及时性或持续可用。因使用、依赖或无法使用本站内容而产生的任何直接或间接损失，作者不承担责任。
+
+站点中提及的第三方名称、商标、Logo 及外部链接归其各自所有者所有，不代表作者与其存在隶属、合作、赞助或背书关系。站内访问量、GitHub Star 数等数据来自第三方公共服务，可能存在延迟、缓存或偏差。
+
+若本站内容或引用的资料侵犯了你的合法权益，请通过 [GitHub](https://github.com/s-Ruthless) 联系作者，核实后会尽快处理或删除相关内容。
