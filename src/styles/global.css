@@ -2999,7 +2999,7 @@ body:has(.hero) .to-top {
   }
 
   .article .detail-actions .gh-stars {
-    margin-left: auto;
+    margin-left: 20px;
   }
 
   .site-header {
