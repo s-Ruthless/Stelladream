@@ -286,11 +286,13 @@ const breadcrumbLd = buildBreadcrumbNode(`${projectUrl}#breadcrumb`, [
       const next = items.find((item) => item.target.id === detail?.id);
       if (!next) return;
       jumping = true;
+      nav.classList.add('is-jumping');
       setActive(next, true);
       if (jumpTimer) window.clearTimeout(jumpTimer);
       // 兜底：若补间被用户手势打断，稍后恢复滚动监听
       jumpTimer = window.setTimeout(() => {
         jumping = false;
+        nav.classList.remove('is-jumping');
         update();
       }, (detail?.duration ?? 700) + 180);
     };
@@ -298,6 +300,7 @@ const breadcrumbLd = buildBreadcrumbNode(`${projectUrl}#breadcrumb`, [
     const onTweenEnd = () => {
       if (!jumping) return;
       jumping = false;
+      nav.classList.remove('is-jumping');
       if (jumpTimer) window.clearTimeout(jumpTimer);
       jumpTimer = 0;
       requestAnimationFrame(update);
@@ -325,6 +328,7 @@ const breadcrumbLd = buildBreadcrumbNode(`${projectUrl}#breadcrumb`, [
       frame = 0;
       jumping = false;
       jumpTimer = 0;
+      nav.classList.remove('is-jumping');
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('sd:toc-jump', onTocJump);

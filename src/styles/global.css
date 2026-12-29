@@ -2752,6 +2752,16 @@ body.lightbox-open {
   font-weight: 600;
 }
 
+/* 目录跳转滚动期间，侧栏可能从鼠标下方滑过；暂时冻结悬停态和手型光标，避免指针反复闪烁 */
+.aside-toc.is-jumping .toc-link {
+  cursor: default;
+}
+
+.aside-toc.is-jumping .toc-link:hover:not([aria-current='true']) {
+  color: var(--muted);
+  border-left-color: var(--border);
+}
+
 .toc-item--d3 .toc-link {
   padding-left: 22px;
   font-size: 0.8rem;
