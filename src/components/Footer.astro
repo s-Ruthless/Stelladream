@@ -8,6 +8,14 @@ const year = new Date().getFullYear();
   <div class="inner">
     <span>© {year} {site.name} · {site.nameZh}</span>
     <span class="foot-note">{site.footer.note}</span>
+    <span class="foot-visits" data-footer-visits data-visits-endpoint={site.footer.visits.endpoint} hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z" />
+        <circle cx="12" cy="12" r="2.6" />
+      </svg>
+      <span>{site.footer.visits.label}</span>
+      <strong data-footer-visits-count>--</strong>
+    </span>
     <div class="links">
       <a href={site.links.github} target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -25,3 +33,33 @@ const year = new Date().getFullYear();
     </div>
   </div>
 </footer>
+
+<script>
+  const initFooterVisits = () => {
+    const el = document.querySelector<HTMLElement>('[data-footer-visits]');
+    if (!el || el.dataset.visitsReady === '1') return;
+    const endpoint = el.dataset.visitsEndpoint;
+    if (!endpoint) return;
+    el.dataset.visitsReady = '1';
+
+    fetch(endpoint, { method: 'GET', cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error(`visits ${response.status}`);
+        return response.json() as Promise<{ value?: number | string }>;
+      })
+      .then((data) => {
+        const count = Number(data?.value);
+        if (!Number.isFinite(count)) return;
+        const countEl = el.querySelector<HTMLElement>('[data-footer-visits-count]');
+        if (countEl) countEl.textContent = count.toLocaleString('zh-CN');
+        el.hidden = false;
+      })
+      .catch(() => {
+        // 统计服务不可用时保持隐藏，不影响页面正常阅读
+      });
+  };
+
+  document.addEventListener('astro:page-load', initFooterVisits);
+  if (document.readyState !== 'loading') initFooterVisits();
+  else document.addEventListener('DOMContentLoaded', initFooterVisits);
+</script>

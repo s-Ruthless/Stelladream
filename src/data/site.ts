@@ -48,6 +48,11 @@ export const site = {
   ],
   footer: {
     note: 'Dream in stars — 记录代码与作品',
+    visits: {
+      label: '访问量',
+      /** 真实访问量计数接口（Abacus 公共计数器），每次页面访问 +1 */
+      endpoint: 'https://abacus.jasoncameron.dev/hit/stelladream/site-visits',
+    },
   },
   home: {
     cta: { label: '查看项目', href: '/projects' },
