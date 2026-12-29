@@ -17,17 +17,18 @@ npm run preview  # 预览生产构建
 src/
 ├─ assets/          # 需要构建处理的资源（如星球贴图）
 ├─ components/      # 通用 Astro 组件
-├─ content/         # Markdown 内容
-│  ├─ pages/        # 关于页、项目列表页文案、自定义页面
-│  ├─ projects/     # 项目详情
-│  └─ templates/    # 复制用模板（不参与构建）
 ├─ config/          # 站点配置
+├─ content/         # 只放实际 Markdown 内容
+│  ├─ projects/     # 项目详情
+│  └─ site-pages/   # 页面内容（固定页面 + 自定义页面）
 ├─ layouts/         # 页面布局
-├─ pages/           # 路由模板与 sitemap / robots
+├─ pages/           # 只放路由模板与 sitemap / robots
 ├─ plugins/         # Markdown 渲染插件
 ├─ scripts/         # 浏览器端脚本
 ├─ styles/          # 全局样式
-└─ utils/           # 服务端工具函数
+├─ templates/       # 复制用模板（不参与构建）
+├─ utils/           # 服务端工具函数
+└─ content.config.ts # 内容集合与字段规则
 public/
 ├─ favicon.svg      # 网站图标
 └─ images/          # 分享图与内容图片
@@ -38,9 +39,9 @@ public/
 | 要修改的内容 | 配置文件 |
 | --- | --- |
 | 站名、作者信息、首页文案、导航、社交链接、页脚 | `src/config/site.ts` |
-| 关于页内容（标题、简介、联系文案、技术栈） | `src/content/pages/about.md` |
-| 项目列表页文案（eyebrow、标题、简介） | `src/content/pages/projects.md` |
-| 自定义纯内容页面（标题、简介、正文，自动生成 `/<文件名>/`） | `src/content/pages/<文件名>.md`（模板：`src/content/templates/page.md`） |
+| 关于页内容（标题、简介、联系文案、技术栈） | `src/content/site-pages/about.md` |
+| 项目列表页文案（eyebrow、标题、简介） | `src/content/site-pages/project-list.md` |
+| 自定义纯内容页面（标题、简介、正文，自动生成 `/<文件名>/`） | `src/content/site-pages/<文件名>.md`（模板：`src/templates/page.md`） |
 | 主题默认模式（`light` 浅色 / `dark` 深色 / `system` 跟随系统） | `src/config/site.ts` 的 `theme.mode` |
 | SEO 分享图与作者职位（Open Graph / Twitter / 结构化数据） | `src/config/site.ts` 的 `seo` |
 | 底部访问量计数器（真实公共计数接口） | `src/config/site.ts` 的 `footer.visits` |
@@ -61,7 +62,7 @@ public/
 
 ## 编辑关于页
 
-关于页正文与资料全部来自 `src/content/pages/about.md`，直接修改该 Markdown 文件即可：
+关于页正文与资料全部来自 `src/content/site-pages/about.md`，直接修改该 Markdown 文件即可：
 
 ```yaml
 ---
@@ -85,7 +86,7 @@ skills: ['Rust', 'GPUI', 'TypeScript']
 
 ## 编辑项目列表页
 
-项目列表页的 eyebrow、标题和简介来自 `src/content/pages/projects.md`：
+项目列表页的 eyebrow、标题和简介来自 `src/content/site-pages/project-list.md`：
 
 ```yaml
 ---
@@ -99,7 +100,7 @@ description: 做过的桌面应用、工具和实验项目，每个项目都附�
 
 ## 新增自定义页面
 
-在 `src/content/pages/` 下新建一个 `.md` 文件即可，文件名决定访问路径，例如 `friends.md` 会生成 `/friends/`，也可以建子目录如 `notes/foo.md` → `/notes/foo/`。也可以复制 `src/content/templates/page.md` 到 `src/content/pages/` 下修改模板。
+在 `src/content/site-pages/` 下新建一个 `.md` 文件即可，文件名决定访问路径，例如 `friends.md` 会生成 `/friends/`，也可以建子目录如 `notes/foo.md` → `/notes/foo/`。也可以复制 `src/templates/page.md` 到 `src/content/site-pages/` 下修改模板。
 
 ```yaml
 ---
@@ -119,7 +120,7 @@ draft: false          # 可选，true 时不会生成页面
 - 支持标题、列表、引用、链接、代码、图片（自动带灯箱）等 Markdown 内容
 - 正文图片放 `public/images/` 下，用标准 Markdown 图片语法引用
 - 想在顶部导航加入口，在 `src/config/site.ts` 的 `nav` 中添加 `{ href: '/friends', label: '友链' }`
-- `about` 和 `projects` 是保留路径，不要用它们作为自定义页面文件名
+- `about.md` 和 `project-list.md` 是站点固定页面文件，不要用它们作为自定义页面文件名
 
 ## 新增项目
 

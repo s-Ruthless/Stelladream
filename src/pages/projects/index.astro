@@ -6,8 +6,8 @@ import { buildBreadcrumbNode, getSiteRoot, toAbsoluteUrl, type JsonLdNode } from
 
 const PER_PAGE = 8;
 
-const projectsPageEntry = await getEntry('pages', 'projects');
-if (!projectsPageEntry) throw new Error('缺少项目列表页配置：请在 src/content/pages/projects.md 中编写');
+const projectsPageEntry = await getEntry('pages', 'project-list');
+if (!projectsPageEntry) throw new Error('缺少项目列表页配置：请在 src/content/site-pages/project-list.md 中编写');
 const { eyebrow, title, description } = projectsPageEntry.data;
 
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(

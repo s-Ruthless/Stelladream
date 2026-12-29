@@ -5,9 +5,9 @@ import { buildBreadcrumbNode, getSiteRoot, normalizePathname, toAbsoluteUrl } fr
 
 export async function getStaticPaths() {
   const pages = await getCollection('pages', ({ data }) => !data.draft);
-  const reservedRoots = new Set(['about', 'projects']);
+  const fixedPageIds = new Set(['about', 'project-list']);
   return pages
-    .filter((page) => !reservedRoots.has(page.id.split('/')[0]))
+    .filter((page) => !fixedPageIds.has(page.id))
     .map((page) => ({
       params: { slug: page.id },
       props: { page },

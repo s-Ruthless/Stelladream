@@ -24,14 +24,14 @@ const projects = defineCollection({
 });
 
 /**
- * 页面集合：所有页面型 Markdown 统一放在 src/content/pages/
- * - about.md：关于页
- * - projects.md：项目列表页页头文案
+ * 页面集合：所有页面型 Markdown 统一放在 src/content/site-pages/
+ * - about.md：/about/ 关于页
+ * - project-list.md：/projects/ 项目列表页的页头文案
  * - 其他文件：自动生成 /<文件名>/ 自定义页面
- * 页面模板位于 src/content/templates/page.md，不参与构建。
+ * 页面模板位于 src/templates/page.md，不参与构建。
  */
 const pages = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/site-pages' }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
