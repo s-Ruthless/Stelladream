@@ -1,4 +1,4 @@
-import { site } from '../data/site';
+import { site } from '../config/site';
 
 export type JsonLdNode = Record<string, unknown>;
 

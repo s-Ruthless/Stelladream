@@ -11,18 +11,40 @@ npm run build    # 产物输出到 dist/
 npm run preview  # 预览生产构建
 ```
 
+## 目录结构
+
+```text
+src/
+├─ assets/          # 需要构建处理的资源（如星球贴图）
+├─ components/      # 通用 Astro 组件
+├─ content/         # Markdown 内容
+│  ├─ pages/        # 关于页、项目列表页文案、自定义页面
+│  ├─ projects/     # 项目详情
+│  └─ templates/    # 复制用模板（不参与构建）
+├─ config/          # 站点配置
+├─ layouts/         # 页面布局
+├─ pages/           # 路由模板与 sitemap / robots
+├─ plugins/         # Markdown 渲染插件
+├─ scripts/         # 浏览器端脚本
+├─ styles/          # 全局样式
+└─ utils/           # 服务端工具函数
+public/
+├─ favicon.svg      # 网站图标
+└─ images/          # 分享图与内容图片
+```
+
 ## 站点配置
 
 | 要修改的内容 | 配置文件 |
 | --- | --- |
-| 站名、作者信息、首页文案、导航、社交链接、页脚 | `src/data/site.ts` |
+| 站名、作者信息、首页文案、导航、社交链接、页脚 | `src/config/site.ts` |
 | 关于页内容（标题、简介、联系文案、技术栈） | `src/content/pages/about.md` |
 | 项目列表页文案（eyebrow、标题、简介） | `src/content/pages/projects.md` |
 | 自定义纯内容页面（标题、简介、正文，自动生成 `/<文件名>/`） | `src/content/pages/<文件名>.md`（模板：`src/content/templates/page.md`） |
-| 主题默认模式（`light` 浅色 / `dark` 深色 / `system` 跟随系统） | `src/data/site.ts` 的 `theme.mode` |
-| SEO 分享图与作者职位（Open Graph / Twitter / 结构化数据） | `src/data/site.ts` 的 `seo` |
-| 底部访问量计数器（真实公共计数接口） | `src/data/site.ts` 的 `footer.visits` |
-| 项目详情页 GitHub Star 数开关（默认开启）与仓库来源 | `src/data/site.ts` 的 `githubStars.enabled`、项目 frontmatter 的 `repo` |
+| 主题默认模式（`light` 浅色 / `dark` 深色 / `system` 跟随系统） | `src/config/site.ts` 的 `theme.mode` |
+| SEO 分享图与作者职位（Open Graph / Twitter / 结构化数据） | `src/config/site.ts` 的 `seo` |
+| 底部访问量计数器（真实公共计数接口） | `src/config/site.ts` 的 `footer.visits` |
+| 项目详情页 GitHub Star 数开关（默认开启）与仓库来源 | `src/config/site.ts` 的 `githubStars.enabled`、项目 frontmatter 的 `repo` |
 | 站点域名 | `astro.config.mjs` 的 `site` |
 | 项目内容（标题、简介、标签、链接、精选、排序） | `src/content/projects/<文件名>.md` |
 | 项目字段规则（必填项、默认值） | `src/content.config.ts` |
@@ -96,7 +118,7 @@ draft: false          # 可选，true 时不会生成页面
 - 页面会自动套用站点统一的页头、正文排版与页脚
 - 支持标题、列表、引用、链接、代码、图片（自动带灯箱）等 Markdown 内容
 - 正文图片放 `public/images/` 下，用标准 Markdown 图片语法引用
-- 想在顶部导航加入口，在 `src/data/site.ts` 的 `nav` 中添加 `{ href: '/friends', label: '友链' }`
+- 想在顶部导航加入口，在 `src/config/site.ts` 的 `nav` 中添加 `{ href: '/friends', label: '友链' }`
 - `about` 和 `projects` 是保留路径，不要用它们作为自定义页面文件名
 
 ## 新增项目
@@ -119,7 +141,7 @@ order: 3                        # 排序，小的在前
 
 正文用 Markdown 写在 frontmatter 后面即可，页面会自动生成于 `/projects/<文件名>`。
 
-当 `repo` 是 GitHub 仓库地址时，项目详情页的“在 GitHub 查看”右侧会显示实时 Star 数量徽标（仅展示，不可点击），通过 GitHub API 读取仓库星数。可在 `src/data/site.ts` 把 `githubStars.enabled` 设为 `false` 关闭显示。
+当 `repo` 是 GitHub 仓库地址时，项目详情页的“在 GitHub 查看”右侧会显示实时 Star 数量徽标（仅展示，不可点击），通过 GitHub API 读取仓库星数。可在 `src/config/site.ts` 把 `githubStars.enabled` 设为 `false` 关闭显示。
 
 ### 文章里的截图
 

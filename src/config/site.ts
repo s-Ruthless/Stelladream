@@ -15,8 +15,8 @@ export const site = {
     mode: 'light' as ThemeMode,
   },
   seo: {
-    /** 默认社交分享图（建议 1200×630，放在 public/ 下） */
-    defaultImage: '/og-image.png',
+    /** 默认社交分享图（建议 1200×630，放在 public/images/ 下） */
+    defaultImage: '/images/og-image.png',
     defaultImageWidth: 1200,
     defaultImageHeight: 630,
     /** 作者职位，用于 Person 结构化数据 */

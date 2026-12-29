@@ -1,7 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../data/site';
+import { site } from '../config/site';
 import { buildBreadcrumbNode, getSiteRoot, toAbsoluteUrl } from '../utils/seo';
 
 const aboutEntry = await getEntry('pages', 'about');
