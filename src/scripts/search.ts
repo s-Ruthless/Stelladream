@@ -1,3 +1,4 @@
+import { animate } from 'motion';
 import { site } from '../config';
 
 const { search } = site;
@@ -635,8 +636,18 @@ if (!searchWindow.__sdSearchBound) {
   document.addEventListener('click', (event) => {
     const target = event.target as Element | null;
     if (!target || typeof target.closest !== 'function') return;
-    if (target.closest('#search-toggle')) {
+    const toggle = target.closest<HTMLElement>('#search-toggle');
+    if (toggle) {
       event.preventDefault();
+      if (!reducedMotion) {
+        try {
+          animate(
+            toggle,
+            { scale: [1, 0.84, 1.05, 1], rotate: [0, -14, 0] },
+            { duration: 0.36, ease: 'easeOut' },
+          );
+        } catch {}
+      }
       if (isSearchOpen()) closeSearch();
       else openSearch();
     }

@@ -1,4 +1,4 @@
-export type ThemeMode = 'light' | 'dark' | 'system';
+export type ThemeMode = 'light' | 'dark';
 
 /**
  * 全站统一配置文件：站名、主题模式、作者信息、首页 / 关于页 / 项目页文案、导航与页脚。
@@ -15,7 +15,7 @@ export const site = {
   /** 站点图标路径（放在 public/ 下） */
   favicon: '/favicon.svg',
   theme: {
-    /** 默认主题模式：'light' 浅色；'dark' 深色；'system' 跟随系统 */
+    /** 默认主题模式：'light' 浅色；'dark' 深色 */
     mode: 'dark' as ThemeMode,
     /** 浏览器地址栏 / 移动端状态栏主题色 */
     color: '#0a0c11',

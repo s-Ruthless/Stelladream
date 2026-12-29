@@ -148,25 +148,18 @@ const graph = {
       (() => {
         const root = document.documentElement;
         root.classList.add('js');
-        const modes = ['light', 'dark', 'system'];
+        const modes = ['light', 'dark'];
         const fallback = modes.includes(root.dataset.themeDefault)
           ? root.dataset.themeDefault
-          : 'light';
+          : 'dark';
         let mode = fallback;
         const themeKey = root.dataset.themeKey;
         try {
           const saved = themeKey ? localStorage.getItem(themeKey) : null;
           if (modes.includes(saved)) mode = saved;
         } catch {}
-        let effective = mode;
-        if (mode === 'system') {
-          effective =
-            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-              ? 'dark'
-              : 'light';
-        }
         root.dataset.themeMode = mode;
-        root.dataset.theme = effective;
+        root.dataset.theme = mode;
       })();
     </script>
   </head>
