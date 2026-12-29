@@ -19,8 +19,7 @@ npm run preview  # 预览生产构建
 | 主题默认模式（`light` 浅色 / `dark` 深色 / `system` 跟随系统） | `src/data/site.ts` 的 `theme.mode` |
 | SEO 分享图与作者职位（Open Graph / Twitter / 结构化数据） | `src/data/site.ts` 的 `seo` |
 | 底部访问量计数器（真实公共计数接口） | `src/data/site.ts` 的 `footer.visits` |
-
-访客可通过右上角主题按钮在浅色、深色、跟随系统三种模式间循环切换，选择会保存在浏览器本地；首次访问使用 `theme.mode` 配置的默认模式。
+| 项目详情页 GitHub Star 数（自动读取 GitHub 仓库 API） | 项目 frontmatter 的 `repo` |
 | 站点域名 | `astro.config.mjs` 的 `site` |
 | 项目内容（标题、简介、标签、链接、精选、排序） | `src/content/projects/<文件名>.md` |
 | 项目字段规则（必填项、默认值） | `src/content.config.ts` |
@@ -32,6 +31,8 @@ npm run preview  # 预览生产构建
 | 首页滚动吸附、导航与主题切换 | `src/components/Header.astro`、`src/scripts/motion.ts` |
 | 构建命令、Node 版本 | `package.json` |
 | Vercel 构建与输出目录 | `vercel.json` |
+
+访客可通过右上角主题按钮在浅色、深色、跟随系统三种模式间循环切换，选择会保存在浏览器本地；首次访问使用 `theme.mode` 配置的默认模式。
 
 ## 新增项目
 
@@ -52,6 +53,8 @@ order: 3                        # 排序，小的在前
 ```
 
 正文用 Markdown 写在 frontmatter 后面即可，页面会自动生成于 `/projects/<文件名>`。
+
+当 `repo` 是 GitHub 仓库地址时，项目详情页的“在 GitHub 查看”右侧会自动显示 Star 按钮，实时通过 GitHub API 读取仓库星数，点击可跳转到 Stargazers 列表。
 
 ### 文章里的截图
 
