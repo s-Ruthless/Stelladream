@@ -2434,8 +2434,48 @@ body.lightbox-open {
   align-items: start;
 }
 
-.about-main .block + .block {
+.about-main .about-prose > * + * {
+  margin-top: 16px;
+}
+
+.about-main .about-prose > h2:not(:first-child) {
   margin-top: 44px;
+}
+
+.about-main .about-prose > h3:not(:first-child) {
+  margin-top: 26px;
+}
+
+.about-main .about-prose ul,
+.about-main .about-prose ol {
+  max-width: 36em;
+  margin: 0;
+  padding-left: 1.25em;
+  font-size: 0.97rem;
+  line-height: 1.85;
+  color: var(--text-2);
+}
+
+.about-main .about-prose li + li {
+  margin-top: 6px;
+}
+
+.about-main .about-prose a {
+  color: var(--tone-blue-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.about-main .about-prose strong {
+  color: var(--text);
+}
+
+.about-main .about-prose code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  font-size: 0.88em;
+  color: var(--text-2);
 }
 
 .about-main h2,
@@ -2460,8 +2500,16 @@ body.lightbox-open {
   background: var(--tone-blue);
 }
 
-.about-main .block:nth-child(2) h2::before {
+.about-main h2:nth-of-type(2)::before {
   background: var(--tone-amber);
+}
+
+.about-main h2:nth-of-type(3)::before {
+  background: var(--tone-teal);
+}
+
+.about-main h2:nth-of-type(4)::before {
+  background: var(--tone-rose);
 }
 
 .about-side h2::before {

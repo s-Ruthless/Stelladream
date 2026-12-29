@@ -21,7 +21,7 @@ export const toAbsoluteUrl = (path: string, siteRoot: string): string =>
 export const serializeJsonLd = (data: unknown): string =>
   JSON.stringify(data).replace(/</g, '\\u003c');
 
-export const buildPersonNode = (siteRoot: string): JsonLdNode => ({
+export const buildPersonNode = (siteRoot: string, knowsAbout: string[] = []): JsonLdNode => ({
   '@type': 'Person',
   '@id': `${siteRoot}#person`,
   name: site.author.name,
@@ -31,7 +31,7 @@ export const buildPersonNode = (siteRoot: string): JsonLdNode => ({
   description: site.description,
   jobTitle: site.seo.jobTitle,
   sameAs: [site.links.github, site.links.gitee],
-  knowsAbout: [...site.about.skills],
+  ...(knowsAbout.length ? { knowsAbout } : {}),
 });
 
 export const buildBreadcrumbNode = (

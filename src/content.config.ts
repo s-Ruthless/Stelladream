@@ -23,4 +23,19 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { projects };
+/**
+ * 关于页集合：页面正文和资料来自 src/content/about/about.md
+ * 修改关于页内容只需编辑这个 Markdown 文件。
+ */
+const about = defineCollection({
+  loader: glob({ pattern: 'about.md', base: './src/content/about' }),
+  schema: z.object({
+    title: z.string(),
+    eyebrow: z.string().default('About'),
+    description: z.string(),
+    skillsTitle: z.string().default('技术栈'),
+    skills: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { projects, about };

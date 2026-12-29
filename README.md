@@ -15,7 +15,8 @@ npm run preview  # 预览生产构建
 
 | 要修改的内容 | 配置文件 |
 | --- | --- |
-| 站名、作者信息、首页 / 关于页 / 项目页文案、导航、社交链接、页脚 | `src/data/site.ts` |
+| 站名、作者信息、首页 / 项目页文案、导航、社交链接、页脚 | `src/data/site.ts` |
+| 关于页内容（标题、简介、联系文案、技术栈） | `src/content/about/about.md` |
 | 主题默认模式（`light` 浅色 / `dark` 深色 / `system` 跟随系统） | `src/data/site.ts` 的 `theme.mode` |
 | SEO 分享图与作者职位（Open Graph / Twitter / 结构化数据） | `src/data/site.ts` 的 `seo` |
 | 底部访问量计数器（真实公共计数接口） | `src/data/site.ts` 的 `footer.visits` |
@@ -33,6 +34,30 @@ npm run preview  # 预览生产构建
 | Vercel 构建与输出目录 | `vercel.json` |
 
 访客可通过右上角主题按钮在浅色、深色、跟随系统三种模式间循环切换，选择会保存在浏览器本地；首次访问使用 `theme.mode` 配置的默认模式。
+
+## 编辑关于页
+
+关于页正文与资料全部来自 `src/content/about/about.md`，直接修改该 Markdown 文件即可：
+
+```yaml
+---
+title: 关于我
+eyebrow: About
+description: 页面副标题，同时用于 SEO 描述
+skillsTitle: 技术栈
+skills: ['Rust', 'GPUI', 'TypeScript']
+---
+
+## 简介
+
+这里写正文，支持标准 Markdown。
+
+## 联系
+
+底部会自动展示 GitHub / Gitee 按钮。
+```
+
+页面标题、副标题、正文、右侧技术栈都会从该文件读取；修改后刷新页面即可看到效果。
 
 ## 新增项目
 
