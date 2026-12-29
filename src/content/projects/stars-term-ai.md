@@ -30,12 +30,6 @@ Stars TermAI 是一款面向运维场景的 Windows 智能终端工具，把 SSH
 ![Stars TermAI 新建连接弹窗](/images/projects/stars-term-ai/new-connection.png "新建连接：主机地址、端口、账户密码与分组配置")
 
 ![Stars TermAI 设置界面](/images/projects/stars-term-ai/settings.png "设置：主题模式、强调色与界面外观即时生效")
-
-![Stars TermAI 设置界面](/images/projects/stars-term-ai/settings.png "设置：主题模式、强调色与界面外观即时生效")
-
-![Stars TermAI 设置界面](/images/projects/stars-term-ai/settings.png "设置：主题模式、强调色与界面外观即时生效")
-
-![Stars TermAI 设置界面](/images/projects/stars-term-ai/settings.png "设置：主题模式、强调色与界面外观即时生效")
 :::
 
 ## 核心功能
