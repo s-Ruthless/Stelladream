@@ -59,11 +59,11 @@ order: 3                        # 排序，小的在前
 ```
 
 - 不用 `:::gallery` 包裹时：每张图片都按单张通栏逐张展示
-- 用 `:::gallery ... :::` 包裹时：进入多图拼贴布局，第一张通栏，其余图片按原始宽高比自动分行
+- 用 `:::gallery ... :::` 包裹时：进入多图拼贴布局，组内图片按原始宽高比自动分行
 
 ```md
 :::gallery
-![首图通栏](/images/projects/demo/a.png "图注 A")
+![自动拼贴 A](/images/projects/demo/a.png "图注 A")
 
 ![自动拼贴 B](/images/projects/demo/b.png "图注 B")
 

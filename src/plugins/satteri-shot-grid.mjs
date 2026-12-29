@@ -167,7 +167,7 @@ const planRowsByRatio = (ratios) => {
   const count = ratios.length;
   if (count <= 1) return [count];
 
-  const TARGET_ROW_RATIO = 3.9;
+  const TARGET_ROW_RATIO = 3.3;
   const totalRatio = ratios.reduce((sum, ratio) => sum + ratio, 0);
   const estimated = Math.max(1, Math.round(totalRatio / TARGET_ROW_RATIO));
   const rowCount = Math.max(1, Math.min(Math.floor(count / 2), estimated));
@@ -224,16 +224,15 @@ const createSingleGrid = (images) => ({
   children: images.map((img) => createRow([img])),
 });
 
-/** 包裹在 :::gallery 中的多图：第一张通栏，其余按宽高比自适应分行 */
+/** 包裹在 :::gallery 中的多图：全部图片按宽高比自适应分行拼贴，不再强制首图通栏 */
 const createGalleryGrid = (images) => {
   if (images.length <= 1) return createSingleGrid(images);
 
-  const rows = [createRow([images[0]])];
-  const rest = images.slice(1);
-  const counts = planRowsByRatio(rest.map(imageRatio));
+  const rows = [];
+  const counts = planRowsByRatio(images.map(imageRatio));
   let cursor = 0;
   for (const rowCount of counts) {
-    rows.push(createRow(rest.slice(cursor, cursor + rowCount)));
+    rows.push(createRow(images.slice(cursor, cursor + rowCount)));
     cursor += rowCount;
   }
 
@@ -284,7 +283,7 @@ const collectGalleryBlockImages = (node) => {
 /**
  * Sätteri HAST 渲染插件：截图布局
  * - 未用 :::gallery 包裹的图片：每张都按单张通栏展示
- * - 用 :::gallery ... ::: 包裹的图片：第一张通栏，其余多图自适应拼贴
+ * - 用 :::gallery ... ::: 包裹的图片：全部按宽高比自适应多图拼贴
  * - 多图行数由原图宽高比计算，不固定 2 / 3 / 2 节奏
  * - title 作为图注，没有 title 时回退到 alt
  * - 自动补懒加载、解码方式与 public 图片的真实宽高，宽高读取失败时交给浏览器处理
