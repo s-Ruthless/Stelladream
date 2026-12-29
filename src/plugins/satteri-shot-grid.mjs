@@ -1,0 +1,211 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const PUBLIC_DIR = fileURLToPath(new URL('../../public/', import.meta.url));
+
+const readUInt24LE = (buffer, offset) =>
+  buffer[offset] | (buffer[offset + 1] << 8) | (buffer[offset + 2] << 16);
+
+/**
+ * 读取 public 下本地图片的宽高，供渲染层写入 width / height，避免懒加载时布局跳动。
+ * 只依赖文件头，不引入额外依赖；识别失败则返回 null，由浏览器自行计算。
+ */
+const readImageSize = (src) => {
+  if (!src || typeof src !== 'string') return null;
+  const pathname = decodeURIComponent(src.split(/[?#]/)[0]);
+  if (!pathname.startsWith('/')) return null;
+
+  const filePath = path.resolve(PUBLIC_DIR, `.${pathname}`);
+  if (!filePath.startsWith(PUBLIC_DIR)) return null;
+
+  let buffer;
+  try {
+    buffer = fs.readFileSync(filePath);
+  } catch {
+    return null;
+  }
+
+  // PNG：IHDR 中的宽高
+  if (
+    buffer.length >= 24 &&
+    buffer[0] === 0x89 &&
+    buffer.subarray(1, 4).toString('ascii') === 'PNG'
+  ) {
+    return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+  }
+
+  // GIF：逻辑屏幕描述符中的宽高
+  if (buffer.length >= 10 && buffer.subarray(0, 3).toString('ascii') === 'GIF') {
+    return { width: buffer.readUInt16LE(6), height: buffer.readUInt16LE(8) };
+  }
+
+  // WebP：VP8 / VP8L / VP8X 三种块格式
+  if (
+    buffer.length >= 30 &&
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    const chunk = buffer.subarray(12, 16).toString('ascii');
+    if (chunk === 'VP8 ') {
+      return {
+        width: buffer.readUInt16LE(26) & 0x3fff,
+        height: buffer.readUInt16LE(28) & 0x3fff,
+      };
+    }
+    if (chunk === 'VP8L' && buffer[20] === 0x2f) {
+      const bits = buffer.readUInt32LE(21);
+      return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+    }
+    if (chunk === 'VP8X') {
+      return { width: readUInt24LE(buffer, 24) + 1, height: readUInt24LE(buffer, 27) + 1 };
+    }
+  }
+
+  // JPEG：扫描 SOF 段读取宽高
+  if (buffer.length >= 4 && buffer[0] === 0xff && buffer[1] === 0xd8) {
+    let offset = 2;
+    while (offset + 3 < buffer.length) {
+      if (buffer[offset] !== 0xff) {
+        offset += 1;
+        continue;
+      }
+      while (buffer[offset] === 0xff) offset += 1;
+      const marker = buffer[offset];
+      offset += 1;
+      if (marker === 0xd9 || marker === 0xda) break;
+      if (marker >= 0xd0 && marker <= 0xd7) continue;
+      if (offset + 2 > buffer.length) break;
+      const segmentLength = buffer.readUInt16BE(offset);
+      if (segmentLength < 2 || offset + segmentLength > buffer.length) break;
+      const isSof =
+        (marker >= 0xc0 && marker <= 0xc3) ||
+        (marker >= 0xc5 && marker <= 0xc7) ||
+        (marker >= 0xc9 && marker <= 0xcb) ||
+        (marker >= 0xcd && marker <= 0xcf);
+      if (isSof) {
+        return {
+          height: buffer.readUInt16BE(offset + 3),
+          width: buffer.readUInt16BE(offset + 5),
+        };
+      }
+      offset += segmentLength;
+    }
+  }
+
+  return null;
+};
+
+const isWhitespaceText = (node) => node?.type === 'text' && /^\s*$/.test(node.value);
+
+const extractParagraphImages = (node) => {
+  if (!node || node.type !== 'element' || node.tagName !== 'p') return null;
+  const images = [];
+  for (const child of node.children ?? []) {
+    if (isWhitespaceText(child)) continue;
+    if (child.type !== 'element' || child.tagName !== 'img') return null;
+    images.push(child);
+  }
+  return images.length ? images : null;
+};
+
+const textValue = (value) => (typeof value === 'string' ? value.trim() : '');
+
+const createFigure = (img, wide) => {
+  const sourceProps = img.properties ?? {};
+  const title = textValue(sourceProps.title);
+  const alt = textValue(sourceProps.alt);
+  const caption = title || alt;
+
+  const properties = {};
+  if (typeof sourceProps.src === 'string') properties.src = sourceProps.src;
+  if (alt) properties.alt = alt;
+  properties.loading = sourceProps.loading || 'lazy';
+  properties.decoding = sourceProps.decoding || 'async';
+
+  const size = readImageSize(properties.src);
+  if (size) {
+    properties.width = size.width;
+    properties.height = size.height;
+  }
+
+  const imgNode = { type: 'element', tagName: 'img', properties, children: [] };
+  const children = [imgNode];
+  if (caption) {
+    children.push({
+      type: 'element',
+      tagName: 'figcaption',
+      properties: {},
+      children: [{ type: 'text', value: caption }],
+    });
+  }
+
+  return {
+    type: 'element',
+    tagName: 'figure',
+    properties: { className: wide ? ['shot', 'shot--wide'] : ['shot'] },
+    children,
+  };
+};
+
+const createGrid = (images) => ({
+  type: 'element',
+  tagName: 'div',
+  properties: { className: ['shot-grid'] },
+  children: images.map((img, index) => createFigure(img, index === 0)),
+});
+
+/**
+ * Sätteri HAST 渲染插件：截图布局
+ * - 作者只用标准 Markdown 图片语法书写，图片放进连续段落即可自动成组
+ * - 每组第一张图片通栏（shot--wide），其余两张一排
+ * - title 作为图注，没有 title 时回退到 alt
+ * - 自动补懒加载、解码方式与 public 图片的真实宽高，宽高读取失败时交给浏览器处理
+ */
+const shotGridPlugin = {
+  name: 'shot-grid',
+  after(root, ctx) {
+    const children = root.children ?? [];
+    const output = [];
+    let index = 0;
+    let changed = false;
+
+    while (index < children.length) {
+      const images = extractParagraphImages(children[index]);
+      if (!images) {
+        output.push(children[index]);
+        index += 1;
+        continue;
+      }
+
+      const group = [...images];
+      let cursor = index + 1;
+      let lastParagraph = index;
+
+      while (cursor < children.length) {
+        const nextImages = extractParagraphImages(children[cursor]);
+        if (nextImages) {
+          group.push(...nextImages);
+          lastParagraph = cursor;
+          cursor += 1;
+          continue;
+        }
+        if (isWhitespaceText(children[cursor])) {
+          cursor += 1;
+          continue;
+        }
+        break;
+      }
+
+      output.push(createGrid(group));
+      changed = true;
+      index = lastParagraph + 1;
+    }
+
+    if (changed) {
+      ctx.replaceNode(root, { type: 'root', children: output });
+    }
+  },
+};
+
+export default shotGridPlugin;

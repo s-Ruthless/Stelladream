@@ -17,32 +17,17 @@ Stars TermAI 是一款面向运维场景的 Windows 智能终端工具，把 SSH
 
 ## 界面预览
 
-<div class="shot-grid">
-  <figure class="shot shot--wide">
-    <img src="/images/projects/stars-term-ai/terminal.png" alt="Stars TermAI 多会话 SSH 终端界面" loading="lazy" width="1322" height="840" />
-    <figcaption>多会话 SSH 终端：主机分组列表、会话页签与真实终端交互</figcaption>
-  </figure>
-  <figure class="shot">
-    <img src="/images/projects/stars-term-ai/monitor.png" alt="Stars TermAI 状态监控界面" loading="lazy" width="1322" height="840" />
-    <figcaption>状态监控：实时查看 CPU、内存、磁盘、网络与高占用进程</figcaption>
-  </figure>
-  <figure class="shot">
-    <img src="/images/projects/stars-term-ai/file-manager.png" alt="Stars TermAI 远程文件管理界面" loading="lazy" width="1322" height="840" />
-    <figcaption>远程文件管理：通过 SFTP 浏览目录、上传下载与右键新建 / 重命名 / 删除</figcaption>
-  </figure>
-  <figure class="shot">
-    <img src="/images/projects/stars-term-ai/ai-assistant.png" alt="Stars TermAI AI 运维助手界面" loading="lazy" width="1322" height="840" />
-    <figcaption>AI 运维助手：结合终端上下文给出排查建议并执行命令</figcaption>
-  </figure>
-  <figure class="shot">
-    <img src="/images/projects/stars-term-ai/new-connection.png" alt="Stars TermAI 新建连接弹窗" loading="lazy" width="1322" height="840" />
-    <figcaption>新建连接：主机地址、端口、账户密码与分组配置</figcaption>
-  </figure>
-  <figure class="shot">
-    <img src="/images/projects/stars-term-ai/settings.png" alt="Stars TermAI 设置界面" loading="lazy" width="1322" height="840" />
-    <figcaption>设置：主题模式、强调色与界面外观即时生效</figcaption>
-  </figure>
-</div>
+![Stars TermAI 多会话 SSH 终端界面](/images/projects/stars-term-ai/terminal.png "多会话 SSH 终端：主机分组列表、会话页签与真实终端交互")
+
+![Stars TermAI 状态监控界面](/images/projects/stars-term-ai/monitor.png "状态监控：实时查看 CPU、内存、磁盘、网络与高占用进程")
+
+![Stars TermAI 远程文件管理界面](/images/projects/stars-term-ai/file-manager.png "远程文件管理：通过 SFTP 浏览目录、上传下载与右键新建 / 重命名 / 删除")
+
+![Stars TermAI AI 运维助手界面](/images/projects/stars-term-ai/ai-assistant.png "AI 运维助手：结合终端上下文给出排查建议并执行命令")
+
+![Stars TermAI 新建连接弹窗](/images/projects/stars-term-ai/new-connection.png "新建连接：主机地址、端口、账户密码与分组配置")
+
+![Stars TermAI 设置界面](/images/projects/stars-term-ai/settings.png "设置：主题模式、强调色与界面外观即时生效")
 
 ## 核心功能
 

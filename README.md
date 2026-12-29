@@ -48,6 +48,23 @@ order: 3                        # 排序，小的在前
 
 正文用 Markdown 写在 frontmatter 后面即可，页面会自动生成于 `/projects/<文件名>`。
 
+### 文章里的截图
+
+直接使用标准 Markdown 图片语法，不需要写 HTML。把截图放到 `public/images/` 下，然后连续写图片段落：
+
+```md
+![Stars TermAI 多会话 SSH 终端界面](/images/projects/stars-term-ai/terminal.png "多会话 SSH 终端：主机分组列表、会话页签与真实终端交互")
+
+![Stars TermAI 状态监控界面](/images/projects/stars-term-ai/monitor.png "状态监控：实时查看 CPU、内存、磁盘、网络与高占用进程")
+```
+
+渲染时由 `src/plugins/satteri-shot-grid.mjs` 统一处理：
+
+- 连续的图片段落会自动合并成一个截图网格，第一张通栏，其余两列排列
+- 图片引号内的 `title` 会作为图注展示，没写 `title` 时使用 `alt`
+- 自动补充懒加载、真实宽高和灯箱支持，无需手写 `width` / `height`
+- 两组截图之间插入任意正文或标题即可断开分组
+
 ## 部署
 
 纯静态站点，推送到 GitHub 后在 Vercel 导入仓库即可自动构建部署：框架预设 Astro，构建命令 `npm run build`，输出目录 `dist`（已写入 `vercel.json`，Vercel 会直接识别）。仓库：`https://github.com/s-Ruthless/Stelladream`。

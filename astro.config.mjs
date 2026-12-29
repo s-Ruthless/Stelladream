@@ -1,9 +1,15 @@
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
+import shotGridPlugin from './src/plugins/satteri-shot-grid.mjs';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://stelladream.vercel.app',
   devToolbar: { enabled: false },
+  markdown: {
+    // 标准 Markdown 图片在渲染层自动生成截图网格、图注、懒加载与宽高
+    processor: satteri({ hastPlugins: [shotGridPlugin] }),
+  },
   vite: {
     build: {
       // 让 JS 语法也降级到旧内核可解析的范围，避免旧版手机浏览器直接报语法错误
