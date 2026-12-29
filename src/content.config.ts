@@ -24,36 +24,11 @@ const projects = defineCollection({
 });
 
 /**
- * 关于页集合：页面正文和资料来自 src/content/about/about.md
- * 修改关于页内容只需编辑这个 Markdown 文件。
- */
-const about = defineCollection({
-  loader: glob({ pattern: 'about.md', base: './src/content/about' }),
-  schema: z.object({
-    title: z.string(),
-    eyebrow: z.string().default('About'),
-    description: z.string(),
-    skillsTitle: z.string().default('技术栈'),
-    skills: z.array(z.string()).default([]),
-  }),
-});
-
-/**
- * 项目列表页集合：页头文案来自 src/content/projects-page/projects.md
- * 项目卡片由 projects 集合自动生成，不在这里维护。
- */
-const projectsPage = defineCollection({
-  loader: glob({ pattern: 'projects.md', base: './src/content/projects-page' }),
-  schema: z.object({
-    eyebrow: z.string().default('Projects'),
-    title: z.string(),
-    description: z.string(),
-  }),
-});
-
-/**
- * 自定义纯内容页面集合：每个页面对应 src/content/pages/<路径>.md
- * 文件名决定访问路径，例如 friends.md → /friends/
+ * 页面集合：所有页面型 Markdown 统一放在 src/content/pages/
+ * - about.md：关于页
+ * - projects.md：项目列表页页头文案
+ * - 其他文件：自动生成 /<文件名>/ 自定义页面
+ * 页面模板位于 src/content/templates/page.md，不参与构建。
  */
 const pages = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
@@ -63,7 +38,9 @@ const pages = defineCollection({
     eyebrow: z.string().default('Page'),
     updated: z.coerce.date().optional(),
     draft: z.boolean().default(false),
+    skillsTitle: z.string().default('技术栈'),
+    skills: z.array(z.string()).default([]),
   }),
 });
 
-export const collections = { projects, projectsPage, about, pages };
+export const collections = { projects, pages };

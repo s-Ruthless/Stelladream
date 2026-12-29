@@ -1,5 +1,5 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { site } from '../../data/site';
 import {
@@ -23,7 +23,7 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const projectsPage = (await getCollection('projectsPage'))[0];
+const projectsPage = await getEntry('pages', 'projects');
 const projectsPageTitle = projectsPage?.data.title ?? '项目';
 const { title, summary, tags, repo, demo, date, updated, cover } = project.data;
 const repoUrl = repo ?? site.links.github;

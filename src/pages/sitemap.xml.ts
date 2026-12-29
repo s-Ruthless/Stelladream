@@ -14,7 +14,9 @@ export const GET: APIRoute = async ({ site }) => {
   const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
     (a, b) => a.data.order - b.data.order || b.data.date.valueOf() - a.data.date.valueOf(),
   );
-  const pages = await getCollection('pages', ({ data }) => !data.draft);
+  const allPages = await getCollection('pages', ({ data }) => !data.draft);
+  const reservedRoots = new Set(['about', 'projects']);
+  const pages = allPages.filter((page) => !reservedRoots.has(page.id.split('/')[0]));
   const siteRoot = getSiteRoot(site);
   const latestDate = projects.reduce<Date | undefined>((latest, project) => {
     const current = project.data.updated ?? project.data.date;

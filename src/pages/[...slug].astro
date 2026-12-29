@@ -6,16 +6,12 @@ import { buildBreadcrumbNode, getSiteRoot, normalizePathname, toAbsoluteUrl } fr
 export async function getStaticPaths() {
   const pages = await getCollection('pages', ({ data }) => !data.draft);
   const reservedRoots = new Set(['about', 'projects']);
-  for (const page of pages) {
-    const root = page.id.split('/')[0];
-    if (reservedRoots.has(root)) {
-      throw new Error(`自定义页面路径冲突：/${page.id} 与现有页面或项目路由冲突，请修改 Markdown 文件名`);
-    }
-  }
-  return pages.map((page) => ({
-    params: { slug: page.id },
-    props: { page },
-  }));
+  return pages
+    .filter((page) => !reservedRoots.has(page.id.split('/')[0]))
+    .map((page) => ({
+      params: { slug: page.id },
+      props: { page },
+    }));
 }
 
 interface Props {

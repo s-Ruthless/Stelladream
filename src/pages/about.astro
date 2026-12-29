@@ -1,11 +1,11 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getEntry, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
 import { buildBreadcrumbNode, getSiteRoot, toAbsoluteUrl } from '../utils/seo';
 
-const aboutEntry = (await getCollection('about'))[0];
-if (!aboutEntry) throw new Error('缺少关于页内容：请在 src/content/about/about.md 中编写');
+const aboutEntry = await getEntry('pages', 'about');
+if (!aboutEntry) throw new Error('缺少关于页内容：请在 src/content/pages/about.md 中编写');
 const { Content } = await render(aboutEntry);
 const { title, eyebrow, description, skillsTitle, skills } = aboutEntry.data;
 

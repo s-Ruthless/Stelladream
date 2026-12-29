@@ -16,9 +16,9 @@ npm run preview  # 预览生产构建
 | 要修改的内容 | 配置文件 |
 | --- | --- |
 | 站名、作者信息、首页文案、导航、社交链接、页脚 | `src/data/site.ts` |
-| 关于页内容（标题、简介、联系文案、技术栈） | `src/content/about/about.md` |
-| 项目列表页文案（eyebrow、标题、简介） | `src/content/projects-page/projects.md` |
-| 自定义纯内容页面（标题、简介、正文，自动生成 `/<文件名>/`） | `src/content/pages/<文件名>.md` |
+| 关于页内容（标题、简介、联系文案、技术栈） | `src/content/pages/about.md` |
+| 项目列表页文案（eyebrow、标题、简介） | `src/content/pages/projects.md` |
+| 自定义纯内容页面（标题、简介、正文，自动生成 `/<文件名>/`） | `src/content/pages/<文件名>.md`（模板：`src/content/templates/page.md`） |
 | 主题默认模式（`light` 浅色 / `dark` 深色 / `system` 跟随系统） | `src/data/site.ts` 的 `theme.mode` |
 | SEO 分享图与作者职位（Open Graph / Twitter / 结构化数据） | `src/data/site.ts` 的 `seo` |
 | 底部访问量计数器（真实公共计数接口） | `src/data/site.ts` 的 `footer.visits` |
@@ -39,7 +39,7 @@ npm run preview  # 预览生产构建
 
 ## 编辑关于页
 
-关于页正文与资料全部来自 `src/content/about/about.md`，直接修改该 Markdown 文件即可：
+关于页正文与资料全部来自 `src/content/pages/about.md`，直接修改该 Markdown 文件即可：
 
 ```yaml
 ---
@@ -63,7 +63,7 @@ skills: ['Rust', 'GPUI', 'TypeScript']
 
 ## 编辑项目列表页
 
-项目列表页的 eyebrow、标题和简介来自 `src/content/projects-page/projects.md`：
+项目列表页的 eyebrow、标题和简介来自 `src/content/pages/projects.md`：
 
 ```yaml
 ---
@@ -77,7 +77,7 @@ description: 做过的桌面应用、工具和实验项目，每个项目都附�
 
 ## 新增自定义页面
 
-在 `src/content/pages/` 下新建一个 `.md` 文件即可，文件名决定访问路径，例如 `friends.md` 会生成 `/friends/`，也可以建子目录如 `notes/foo.md` → `/notes/foo/`。也可以直接复制目录里的 `_template.md` 修改。
+在 `src/content/pages/` 下新建一个 `.md` 文件即可，文件名决定访问路径，例如 `friends.md` 会生成 `/friends/`，也可以建子目录如 `notes/foo.md` → `/notes/foo/`。也可以复制 `src/content/templates/page.md` 到 `src/content/pages/` 下修改模板。
 
 ```yaml
 ---

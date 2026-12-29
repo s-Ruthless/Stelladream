@@ -1,6 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import { getCollection } from 'astro:content';
+import { getEntry } from 'astro:content';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import StarField from '../components/StarField.astro';
@@ -64,7 +64,7 @@ const robotsContent = noindex
   ? 'noindex, nofollow'
   : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
-const [aboutEntry] = await getCollection('about');
+const aboutEntry = await getEntry('pages', 'about');
 const personNode = buildPersonNode(siteRoot, aboutEntry ? [...aboutEntry.data.skills] : []);
 const websiteNode: JsonLdNode = {
   '@type': 'WebSite',

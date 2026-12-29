@@ -1,13 +1,13 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { buildBreadcrumbNode, getSiteRoot, toAbsoluteUrl, type JsonLdNode } from '../../utils/seo';
 
 const PER_PAGE = 8;
 
-const projectsPageEntry = (await getCollection('projectsPage'))[0];
-if (!projectsPageEntry) throw new Error('缺少项目列表页配置：请在 src/content/projects-page/projects.md 中编写');
+const projectsPageEntry = await getEntry('pages', 'projects');
+if (!projectsPageEntry) throw new Error('缺少项目列表页配置：请在 src/content/pages/projects.md 中编写');
 const { eyebrow, title, description } = projectsPageEntry.data;
 
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
