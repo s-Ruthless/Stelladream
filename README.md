@@ -17,6 +17,7 @@ npm run preview  # 预览生产构建
 | --- | --- |
 | 站名、作者信息、首页 / 关于页 / 项目页文案、导航、社交链接、页脚 | `src/data/site.ts` |
 | 主题默认模式（`light` 浅色 / `dark` 深色 / `system` 跟随系统） | `src/data/site.ts` 的 `theme.mode` |
+| SEO 分享图与作者职位（Open Graph / Twitter / 结构化数据） | `src/data/site.ts` 的 `seo` |
 
 访客可通过右上角主题按钮在浅色、深色、跟随系统三种模式间循环切换，选择会保存在浏览器本地；首次访问使用 `theme.mode` 配置的默认模式。
 | 站点域名 | `astro.config.mjs` 的 `site` |

@@ -1,9 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
+import { buildBreadcrumbNode, getSiteRoot, toAbsoluteUrl } from '../utils/seo';
+
+const siteRoot = getSiteRoot(Astro.site);
+const aboutUrl = toAbsoluteUrl('/about/', siteRoot);
+const breadcrumbLd = buildBreadcrumbNode(`${aboutUrl}#breadcrumb`, [
+  { name: '首页', url: siteRoot },
+  { name: site.about.title, url: aboutUrl },
+]);
 ---
 
-<BaseLayout title="关于" description={site.about.description} pageClass="page-about">
+<BaseLayout
+  title="关于"
+  description={site.about.description}
+  pageClass="page-about"
+  schemaType="AboutPage"
+  jsonLd={[breadcrumbLd]}
+>
   <section class="page-head page-head--projects" data-reveal>
     <div>
       <span class="eyebrow">

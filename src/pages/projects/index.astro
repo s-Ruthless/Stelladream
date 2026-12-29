@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { site } from '../../data/site';
+import { buildBreadcrumbNode, getSiteRoot, toAbsoluteUrl, type JsonLdNode } from '../../utils/seo';
 
 const PER_PAGE = 8;
 
@@ -11,9 +12,35 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
 );
 const pageCount = Math.max(1, Math.ceil(projects.length / PER_PAGE));
 const pages = Array.from({ length: pageCount }, (_, p) => projects.slice(p * PER_PAGE, (p + 1) * PER_PAGE));
+
+const siteRoot = getSiteRoot(Astro.site);
+const projectsUrl = toAbsoluteUrl('/projects/', siteRoot);
+const itemListLd: JsonLdNode = {
+  '@type': 'ItemList',
+  '@id': `${projectsUrl}#project-list`,
+  name: site.projectsPage.title,
+  description: site.projectsPage.description,
+  numberOfItems: projects.length,
+  itemListElement: projects.map((project, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    url: toAbsoluteUrl(`/projects/${project.id}/`, siteRoot),
+    name: project.data.title,
+  })),
+};
+const breadcrumbLd = buildBreadcrumbNode(`${projectsUrl}#breadcrumb`, [
+  { name: '首页', url: siteRoot },
+  { name: site.projectsPage.title, url: projectsUrl },
+]);
 ---
 
-<BaseLayout title={site.projectsPage.title} description={site.projectsPage.description} pageClass="page-projects">
+<BaseLayout
+  title={site.projectsPage.title}
+  description={site.projectsPage.description}
+  pageClass="page-projects"
+  schemaType="CollectionPage"
+  jsonLd={[itemListLd, breadcrumbLd]}
+>
   <section class="page-head page-head--projects" data-reveal>
     <div>
       <span class="eyebrow">

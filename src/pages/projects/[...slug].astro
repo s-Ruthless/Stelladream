@@ -2,6 +2,13 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { site } from '../../data/site';
+import {
+  buildBreadcrumbNode,
+  getSiteRoot,
+  normalizePathname,
+  toAbsoluteUrl,
+  type JsonLdNode,
+} from '../../utils/seo';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => !data.draft);
@@ -16,14 +23,49 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { title, summary, tags, repo, demo, date } = project.data;
+const { title, summary, tags, repo, demo, date, updated, cover } = project.data;
 const repoUrl = repo ?? site.links.github;
 const year = date.getFullYear();
+const modifiedDate = updated ?? date;
 const { Content, headings } = await render(project);
 const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+
+const siteRoot = getSiteRoot(Astro.site);
+const projectUrl = toAbsoluteUrl(normalizePathname(`/projects/${project.id}`), siteRoot);
+const projectsUrl = toAbsoluteUrl('/projects/', siteRoot);
+const projectLd: JsonLdNode = {
+  '@type': 'SoftwareSourceCode',
+  '@id': `${projectUrl}#project`,
+  name: title,
+  description: summary,
+  url: projectUrl,
+  image: toAbsoluteUrl(cover ?? site.seo.defaultImage, siteRoot),
+  datePublished: date.toISOString(),
+  dateModified: modifiedDate.toISOString(),
+  ...(tags.length ? { keywords: tags.join(', ') } : {}),
+  author: { '@id': `${siteRoot}#person` },
+  codeRepository: repoUrl,
+  ...(demo ? { sameAs: [demo] } : {}),
+};
+const breadcrumbLd = buildBreadcrumbNode(`${projectUrl}#breadcrumb`, [
+  { name: '首页', url: siteRoot },
+  { name: site.projectsPage.title, url: projectsUrl },
+  { name: title, url: projectUrl },
+]);
 ---
 
-<BaseLayout title={title} description={summary}>
+<BaseLayout
+  title={title}
+  description={summary}
+  type="article"
+  schemaType="ItemPage"
+  image={cover}
+  imageAlt={`${title} 界面预览`}
+  publishedTime={date}
+  modifiedTime={modifiedDate}
+  tags={tags}
+  jsonLd={[projectLd, breadcrumbLd]}
+>
   <article class="article detail-article">
     <a class="back-link" href="/projects">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

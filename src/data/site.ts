@@ -14,6 +14,14 @@ export const site = {
     /** 默认主题模式：'light' 浅色；'dark' 深色；'system' 跟随系统 */
     mode: 'light' as ThemeMode,
   },
+  seo: {
+    /** 默认社交分享图（建议 1200×630，放在 public/ 下） */
+    defaultImage: '/og-image.png',
+    defaultImageWidth: 1200,
+    defaultImageHeight: 630,
+    /** 作者职位，用于 Person 结构化数据 */
+    jobTitle: '医院 IT 运维 / 全栈开发者',
+  },
   author: {
     name: 's-Ruthless',
     greeting: '你好，我是',
