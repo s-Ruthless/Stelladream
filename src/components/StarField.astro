@@ -294,26 +294,26 @@
     };
 
     const resize = () => {
-      // 星空是柔和的点阵，1.5x 采样足够清晰；限制像素量可明显降低每帧 clear/draw 与合成开销
+      // 仅宽度或采样率变化（横竖屏、窗口宽度调整、缩放）才重建画布和银河底图；
+      // 手机软键盘、地址栏显隐只改变高度，此时不做任何重排/重绘，由 CSS 100% 自适应拉伸画布，
+      // 避免重新分配 canvas 与重采样星点导致背景卡顿
       const nextDpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const nextWidth = window.innerWidth;
       const nextHeight = window.innerHeight;
-      // 只有宽度或采样率变化（横竖屏、窗口宽度调整）才需要重新生成银河底图与星点；
-      // 手机软键盘、地址栏显隐只改变高度，直接复用并缩放已生成的底图，避免同步重采样造成卡顿
-      const rebuildBackdrop =
+      const needsRebuild =
         !width || Math.abs(nextWidth - width) > 1 || Math.abs(nextDpr - dpr) > 0.01;
+      if (!needsRebuild) return false;
 
       dpr = nextDpr;
       width = nextWidth;
       height = nextHeight;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (rebuildBackdrop) backdrops = {};
+      backdrops = {};
       buildStars();
       if (reduced) renderStatic();
+      return true;
     };
 
     const starColor = (star: Star, alpha: number) => {
@@ -639,8 +639,8 @@
       () => {
         window.clearTimeout(resizeTimer);
         resizeTimer = window.setTimeout(() => {
-          resize();
-          if (!reduced && !paused && !document.hidden) {
+          const rebuilt = resize();
+          if (rebuilt && !reduced && !paused && !document.hidden) {
             stop();
             startLoop();
           }
