@@ -599,12 +599,16 @@ svg {
 .gh-stars {
   align-self: center;
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 44px;
-  padding: 0 2px;
-  color: var(--text);
-  font-size: 0.93rem;
+  align-items: stretch;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-elev);
+  color: var(--text-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  overflow: hidden;
   font-variant-numeric: tabular-nums;
 }
 
@@ -612,14 +616,34 @@ svg {
   display: none;
 }
 
-.gh-stars svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  color: var(--tone-amber);
+.gh-stars-main,
+.gh-stars-count {
+  display: inline-flex;
+  align-items: center;
 }
 
-.gh-stars strong {
+.gh-stars-main {
+  gap: 6px;
+  padding: 0 10px;
+}
+
+.gh-stars-main svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--text);
+}
+
+.gh-stars-count {
+  min-width: 34px;
+  justify-content: center;
+  padding: 0 10px;
+  border-left: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.gh-stars-count strong {
   font-weight: 650;
   line-height: 1;
 }
