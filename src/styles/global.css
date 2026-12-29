@@ -2061,6 +2061,13 @@ main > .section {
   grid-column: 1 / -1;
 }
 
+/* 首图通栏后若剩余图片为奇数，最后一张居中对齐，避免末尾留下空位 */
+.article .prose .shot-grid .shot:last-child:nth-child(even) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - 16px) / 2);
+}
+
 .article .prose .shot-grid img {
   display: block;
   width: 100%;
@@ -3008,6 +3015,12 @@ body:has(.hero) .to-top {
 
   .article .prose .shot-grid .shot--wide {
     grid-column: auto;
+  }
+
+  .article .prose .shot-grid .shot:last-child:nth-child(even) {
+    grid-column: auto;
+    justify-self: stretch;
+    width: 100%;
   }
 
   .lightbox {
