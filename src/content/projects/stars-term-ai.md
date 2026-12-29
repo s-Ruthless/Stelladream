@@ -17,7 +17,7 @@ Stars TermAI 是一款面向运维场景的 Windows 智能终端工具，把 SSH
 
 ## 界面预览
 
-:::gallery{mosaic}
+:::gallery
 ![Stars TermAI 多会话 SSH 终端界面](/images/projects/stars-term-ai/terminal.png "多会话 SSH 终端：主机分组列表、会话页签与真实终端交互")
 
 ![Stars TermAI 状态监控界面](/images/projects/stars-term-ai/monitor.png "状态监控：实时查看 CPU、内存、磁盘、网络与高占用进程")

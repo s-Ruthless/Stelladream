@@ -152,103 +152,114 @@ const createFigure = (img) => {
   };
 };
 
+const imageRatio = (img) => {
+  const src = img?.properties?.src;
+  const size = readImageSize(src);
+  return size && size.height ? size.width / size.height : 1.6;
+};
+
 /**
- * 多图时按 2 / 3 / 2 的节奏分行，类似轻量杂志拼贴：
- * 单张图片自成一行通栏；多张按 2 / 3 / 2 依次分组，行内按原图宽高比分配宽度并保持等高。
+ * 多图组内后续图片按宽高比自适应分行，不再写死 2 / 3 / 2：
+ * 先估算整组所需的行数，再让每行的宽高比之和尽量均衡，
+ * 这样不同比例的截图拼在一起时行高更稳定，也不会出现固定列数导致的大块留白。
  */
-const planRows = (count) => {
-  if (count <= 3) return [count];
-  const rows = [];
-  const cadence = [2, 3, 2];
-  let left = count;
-  let index = 0;
-  while (left > 0) {
-    if (left <= 3) {
-      rows.push(left);
+const planRowsByRatio = (ratios) => {
+  const count = ratios.length;
+  if (count <= 1) return [count];
+
+  const TARGET_ROW_RATIO = 3.9;
+  const totalRatio = ratios.reduce((sum, ratio) => sum + ratio, 0);
+  const estimated = Math.max(1, Math.round(totalRatio / TARGET_ROW_RATIO));
+  const rowCount = Math.max(1, Math.min(Math.floor(count / 2), estimated));
+  const average = totalRatio / rowCount;
+  const minPerRow = Math.floor(count / rowCount) >= 2 ? 2 : 1;
+
+  const counts = [];
+  let cursor = 0;
+  for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
+    const remainingRows = rowCount - rowIndex;
+    if (remainingRows === 1) {
+      counts.push(count - cursor);
       break;
     }
-    const take = cadence[index % cadence.length];
-    rows.push(take);
-    left -= take;
-    index += 1;
+
+    const minEnd = cursor + minPerRow;
+    const maxEnd = count - (remainingRows - 1) * minPerRow;
+    let sum = 0;
+    let bestEnd = minEnd;
+    let bestDiff = Infinity;
+
+    for (let end = cursor + 1; end <= maxEnd; end += 1) {
+      sum += ratios[end - 1];
+      if (end < minEnd) continue;
+      const diff = Math.abs(sum - average);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestEnd = end;
+      }
+      if (sum > average && diff >= bestDiff) break;
+    }
+
+    counts.push(bestEnd - cursor);
+    cursor = bestEnd;
   }
-  return rows;
+  return counts;
 };
 
 const createRow = (images) => ({
   type: 'element',
   tagName: 'div',
   properties: { className: ['shot-row'] },
-  children: images.map(createFigure),
+  children: images.map((img) => createFigure(img)),
 });
 
-const createGrid = (images, mode = 'auto') => {
-  const layout = images.length <= 1 || mode === 'single' ? 'single' : 'mosaic';
-  const rows = [];
+/** 未包裹在 :::gallery 中的图片：逐张通栏展示 */
+const createSingleGrid = (images) => ({
+  type: 'element',
+  tagName: 'div',
+  properties: {
+    className: ['shot-grid', 'shot-grid--single'],
+    dataShotLayout: 'single',
+  },
+  children: images.map((img) => createRow([img])),
+});
 
-  if (layout === 'single') {
-    for (const img of images) rows.push(createRow([img]));
-  } else {
-    const counts = planRows(images.length);
-    let cursor = 0;
-    for (const count of counts) {
-      rows.push(createRow(images.slice(cursor, cursor + count)));
-      cursor += count;
-    }
+/** 包裹在 :::gallery 中的多图：第一张通栏，其余按宽高比自适应分行 */
+const createGalleryGrid = (images) => {
+  if (images.length <= 1) return createSingleGrid(images);
+
+  const rows = [createRow([images[0]])];
+  const rest = images.slice(1);
+  const counts = planRowsByRatio(rest.map(imageRatio));
+  let cursor = 0;
+  for (const rowCount of counts) {
+    rows.push(createRow(rest.slice(cursor, cursor + rowCount)));
+    cursor += rowCount;
   }
 
   return {
     type: 'element',
     tagName: 'div',
     properties: {
-      className: ['shot-grid', `shot-grid--${layout}`],
-      dataShotLayout: layout,
+      className: ['shot-grid', 'shot-grid--gallery'],
+      dataShotLayout: 'gallery',
     },
     children: rows,
   };
 };
 
-const normalizeMode = (value) => {
-  if (typeof value !== 'string') return null;
-  const mode = value.trim().replace(/^["']|["']$/g, '').toLowerCase();
-  if (mode === 'single' || mode === '通栏' || mode === '单图') return 'single';
-  if (mode === 'mosaic' || mode === '拼贴' || mode === '多图') return 'mosaic';
-  if (mode === 'auto' || mode === '自动') return 'auto';
-  return null;
-};
-
 /**
- * MDAST 插件：解析 `:::gallery{...}` 容器指令并转成带模式的容器节点。
- * 支持 `:::gallery{single}` / `:::gallery{mosaic}` / `:::gallery{auto}`，
- * 也支持 `:::gallery{mode=single}` 写法。
+ * MDAST 插件：把 `:::gallery ... :::` 容器指令转成带标记的容器节点。
+ * 作者只需用 :::gallery 包裹图片，不需要再写模式参数。
  */
 export const galleryDirectivePlugin = {
   name: 'gallery-directive',
   containerDirective(node, ctx) {
     if (node.name !== 'gallery') return;
-
-    const attrs = node.attributes ?? {};
-    let rawMode = null;
-    if (typeof attrs.mode === 'string') rawMode = attrs.mode;
-    else if ('single' in attrs) rawMode = 'single';
-    else if ('mosaic' in attrs) rawMode = 'mosaic';
-    else if ('auto' in attrs) rawMode = 'auto';
-
-    let mode = rawMode ? normalizeMode(rawMode) : 'auto';
-    if (!mode) {
-      ctx.report({
-        message: `gallery 指令不支持模式 "${rawMode}"，回退为 auto（可用 single / mosaic / auto）`,
-        node,
-        severity: 'warning',
-      });
-      mode = 'auto';
-    }
-
     ctx.setProperty(node, 'data', {
       hName: 'div',
       hProperties: {
         className: ['gallery-block'],
-        dataGalleryMode: mode,
       },
     });
   },
@@ -272,9 +283,9 @@ const collectGalleryBlockImages = (node) => {
 
 /**
  * Sätteri HAST 渲染插件：截图布局
- * - 作者只用标准 Markdown 图片语法书写，图片放进连续段落即可自动成组
- * - 默认按数量自动判断：单张通栏，多张按 2 / 3 / 2 的行节奏与原始宽高比铺满宽度
- * - 可用 `:::gallery{single}` / `:::gallery{mosaic}` 在 Markdown 中显式指定模式
+ * - 未用 :::gallery 包裹的图片：每张都按单张通栏展示
+ * - 用 :::gallery ... ::: 包裹的图片：第一张通栏，其余多图自适应拼贴
+ * - 多图行数由原图宽高比计算，不固定 2 / 3 / 2 节奏
  * - title 作为图注，没有 title 时回退到 alt
  * - 自动补懒加载、解码方式与 public 图片的真实宽高，宽高读取失败时交给浏览器处理
  */
@@ -292,8 +303,7 @@ const shotGridPlugin = {
       if (hasClass(child, 'gallery-block')) {
         const blockImages = collectGalleryBlockImages(child);
         if (blockImages.length) {
-          const mode = normalizeMode(child.properties?.dataGalleryMode) ?? 'auto';
-          output.push(createGrid(blockImages, mode));
+          output.push(createGalleryGrid(blockImages));
           changed = true;
           index += 1;
           continue;
@@ -329,7 +339,7 @@ const shotGridPlugin = {
         break;
       }
 
-      output.push(createGrid(group, 'auto'));
+      output.push(createSingleGrid(group));
       changed = true;
       index = lastParagraph + 1;
     }

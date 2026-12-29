@@ -50,38 +50,31 @@ order: 3                        # 排序，小的在前
 
 ### 文章里的截图
 
-直接使用标准 Markdown 图片语法，不需要写 HTML。把截图放到 `public/images/` 下，然后连续写图片段落：
+直接使用标准 Markdown 图片语法，不需要写 HTML。把截图放到 `public/images/` 下：
 
 ```md
-![Stars TermAI 多会话 SSH 终端界面](/images/projects/stars-term-ai/terminal.png "多会话 SSH 终端：主机分组列表、会话页签与真实终端交互")
+![通栏截图 A](/images/projects/demo/a.png "图注 A")
 
-![Stars TermAI 状态监控界面](/images/projects/stars-term-ai/monitor.png "状态监控：实时查看 CPU、内存、磁盘、网络与高占用进程")
+![通栏截图 B](/images/projects/demo/b.png "图注 B")
 ```
 
-默认按图片数量自动选择布局：单张通栏，多张按 `2 / 3 / 2` 的行节奏拼贴。也可以用 `gallery` 容器指令在 Markdown 里显式指定某组截图的模式：
+- 不用 `:::gallery` 包裹时：每张图片都按单张通栏逐张展示
+- 用 `:::gallery ... :::` 包裹时：进入多图拼贴布局，第一张通栏，其余图片按原始宽高比自动分行
 
 ```md
-:::gallery{mosaic}
-![截图 A](/images/projects/demo/a.png "图注 A")
+:::gallery
+![首图通栏](/images/projects/demo/a.png "图注 A")
 
-![截图 B](/images/projects/demo/b.png "图注 B")
-:::
+![自动拼贴 B](/images/projects/demo/b.png "图注 B")
 
-:::gallery{single}
-![截图 C](/images/projects/demo/c.png "图注 C")
-
-![截图 D](/images/projects/demo/d.png "图注 D")
+![自动拼贴 C](/images/projects/demo/c.png "图注 C")
 :::
 ```
 
-- `:::gallery{single}`：组内每张图片逐张通栏展示
-- `:::gallery{mosaic}`：组内图片按行拼贴；即使只有一张也自动通栏
-- 也支持 `:::gallery{mode=single}`、`:::gallery{mode=mosaic}`、`:::gallery{mode=auto}`
-- 不写容器指令时默认 `auto`：单张通栏，多张拼贴
+- 多图布局不会写死 2 / 3 / 2 列数，而是根据每张图片的宽高比自动计算分行
 - 手机端统一自动改为单列排列
 - 图片引号内的 `title` 会作为图注展示，没写 `title` 时使用 `alt`
 - 自动补充懒加载、真实宽高和灯箱支持，无需手写 `width` / `height`
-- 不同截图组之间插入正文、标题或分别使用容器指令即可断开分组
 
 ## 部署
 
