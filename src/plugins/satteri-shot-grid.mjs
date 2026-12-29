@@ -182,28 +182,99 @@ const createRow = (images) => ({
   children: images.map(createFigure),
 });
 
-const createGrid = (images) => {
-  const counts = planRows(images.length);
+const createGrid = (images, mode = 'auto') => {
+  const layout = images.length <= 1 || mode === 'single' ? 'single' : 'mosaic';
   const rows = [];
-  let cursor = 0;
-  for (const count of counts) {
-    rows.push(createRow(images.slice(cursor, cursor + count)));
-    cursor += count;
+
+  if (layout === 'single') {
+    for (const img of images) rows.push(createRow([img]));
+  } else {
+    const counts = planRows(images.length);
+    let cursor = 0;
+    for (const count of counts) {
+      rows.push(createRow(images.slice(cursor, cursor + count)));
+      cursor += count;
+    }
   }
+
   return {
     type: 'element',
     tagName: 'div',
     properties: {
-      className: images.length === 1 ? ['shot-grid', 'shot-grid--single'] : ['shot-grid'],
+      className: ['shot-grid', `shot-grid--${layout}`],
+      dataShotLayout: layout,
     },
     children: rows,
   };
 };
 
+const normalizeMode = (value) => {
+  if (typeof value !== 'string') return null;
+  const mode = value.trim().replace(/^["']|["']$/g, '').toLowerCase();
+  if (mode === 'single' || mode === '通栏' || mode === '单图') return 'single';
+  if (mode === 'mosaic' || mode === '拼贴' || mode === '多图') return 'mosaic';
+  if (mode === 'auto' || mode === '自动') return 'auto';
+  return null;
+};
+
+/**
+ * MDAST 插件：解析 `:::gallery{...}` 容器指令并转成带模式的容器节点。
+ * 支持 `:::gallery{single}` / `:::gallery{mosaic}` / `:::gallery{auto}`，
+ * 也支持 `:::gallery{mode=single}` 写法。
+ */
+export const galleryDirectivePlugin = {
+  name: 'gallery-directive',
+  containerDirective(node, ctx) {
+    if (node.name !== 'gallery') return;
+
+    const attrs = node.attributes ?? {};
+    let rawMode = null;
+    if (typeof attrs.mode === 'string') rawMode = attrs.mode;
+    else if ('single' in attrs) rawMode = 'single';
+    else if ('mosaic' in attrs) rawMode = 'mosaic';
+    else if ('auto' in attrs) rawMode = 'auto';
+
+    let mode = rawMode ? normalizeMode(rawMode) : 'auto';
+    if (!mode) {
+      ctx.report({
+        message: `gallery 指令不支持模式 "${rawMode}"，回退为 auto（可用 single / mosaic / auto）`,
+        node,
+        severity: 'warning',
+      });
+      mode = 'auto';
+    }
+
+    ctx.setProperty(node, 'data', {
+      hName: 'div',
+      hProperties: {
+        className: ['gallery-block'],
+        dataGalleryMode: mode,
+      },
+    });
+  },
+};
+
+const hasClass = (node, name) => {
+  if (!node || node.type !== 'element') return false;
+  const className = node.properties?.className;
+  if (Array.isArray(className)) return className.includes(name);
+  return typeof className === 'string' && className.split(/\s+/).includes(name);
+};
+
+const collectGalleryBlockImages = (node) => {
+  const images = [];
+  for (const child of node.children ?? []) {
+    const paragraphImages = extractParagraphImages(child);
+    if (paragraphImages) images.push(...paragraphImages);
+  }
+  return images;
+};
+
 /**
  * Sätteri HAST 渲染插件：截图布局
  * - 作者只用标准 Markdown 图片语法书写，图片放进连续段落即可自动成组
- * - 单张图片通栏展示；多张图片按 2 / 3 / 2 的行节奏与原始宽高比铺满宽度
+ * - 默认按数量自动判断：单张通栏，多张按 2 / 3 / 2 的行节奏与原始宽高比铺满宽度
+ * - 可用 `:::gallery{single}` / `:::gallery{mosaic}` 在 Markdown 中显式指定模式
  * - title 作为图注，没有 title 时回退到 alt
  * - 自动补懒加载、解码方式与 public 图片的真实宽高，宽高读取失败时交给浏览器处理
  */
@@ -216,9 +287,25 @@ const shotGridPlugin = {
     let changed = false;
 
     while (index < children.length) {
-      const images = extractParagraphImages(children[index]);
+      const child = children[index];
+
+      if (hasClass(child, 'gallery-block')) {
+        const blockImages = collectGalleryBlockImages(child);
+        if (blockImages.length) {
+          const mode = normalizeMode(child.properties?.dataGalleryMode) ?? 'auto';
+          output.push(createGrid(blockImages, mode));
+          changed = true;
+          index += 1;
+          continue;
+        }
+        output.push(child);
+        index += 1;
+        continue;
+      }
+
+      const images = extractParagraphImages(child);
       if (!images) {
-        output.push(children[index]);
+        output.push(child);
         index += 1;
         continue;
       }
@@ -242,7 +329,7 @@ const shotGridPlugin = {
         break;
       }
 
-      output.push(createGrid(group));
+      output.push(createGrid(group, 'auto'));
       changed = true;
       index = lastParagraph + 1;
     }

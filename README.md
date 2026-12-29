@@ -58,14 +58,30 @@ order: 3                        # 排序，小的在前
 ![Stars TermAI 状态监控界面](/images/projects/stars-term-ai/monitor.png "状态监控：实时查看 CPU、内存、磁盘、网络与高占用进程")
 ```
 
-渲染时由 `src/plugins/satteri-shot-grid.mjs` 统一处理：
+默认按图片数量自动选择布局：单张通栏，多张按 `2 / 3 / 2` 的行节奏拼贴。也可以用 `gallery` 容器指令在 Markdown 里显式指定某组截图的模式：
 
-- 单张图片时直接通栏展示
-- 多张图片会按 2 / 3 / 2 的行节奏分组铺满宽度，行内图片保持等高并按原始宽高比分配宽度
-- 手机端自动改为单列排列
+```md
+:::gallery{mosaic}
+![截图 A](/images/projects/demo/a.png "图注 A")
+
+![截图 B](/images/projects/demo/b.png "图注 B")
+:::
+
+:::gallery{single}
+![截图 C](/images/projects/demo/c.png "图注 C")
+
+![截图 D](/images/projects/demo/d.png "图注 D")
+:::
+```
+
+- `:::gallery{single}`：组内每张图片逐张通栏展示
+- `:::gallery{mosaic}`：组内图片按行拼贴；即使只有一张也自动通栏
+- 也支持 `:::gallery{mode=single}`、`:::gallery{mode=mosaic}`、`:::gallery{mode=auto}`
+- 不写容器指令时默认 `auto`：单张通栏，多张拼贴
+- 手机端统一自动改为单列排列
 - 图片引号内的 `title` 会作为图注展示，没写 `title` 时使用 `alt`
 - 自动补充懒加载、真实宽高和灯箱支持，无需手写 `width` / `height`
-- 两组截图之间插入任意正文或标题即可断开分组
+- 不同截图组之间插入正文、标题或分别使用容器指令即可断开分组
 
 ## 部署
 
