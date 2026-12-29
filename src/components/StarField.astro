@@ -560,10 +560,9 @@
       raf = 0;
     };
 
-    const hasOverlayOpen = () =>
-      root.classList.contains('search-open') ||
+    // 只有灯箱这类全屏不透明覆盖层才暂停星空；搜索面板半透明，背景星空和流星继续保持动画
+    const hasFullscreenOverlayOpen = () =>
       root.classList.contains('lightbox-open') ||
-      document.body.classList.contains('search-open') ||
       document.body.classList.contains('lightbox-open');
 
     const startLoop = () => {
@@ -577,15 +576,15 @@
         renderStatic();
         return;
       }
-      paused = hasOverlayOpen();
+      paused = hasFullscreenOverlayOpen();
       if (paused) return;
       nextShootAt = performance.now() + 700;
       startLoop();
     };
 
-    // 搜索面板或灯箱打开时暂停整屏星空重绘，避免叠加层动画与 Canvas 抢帧
+    // 灯箱打开时暂停整屏星空重绘，关闭后恢复
     const overlayObserver = new MutationObserver(() => {
-      const nextPaused = hasOverlayOpen();
+      const nextPaused = hasFullscreenOverlayOpen();
       if (nextPaused === paused) return;
       paused = nextPaused;
       if (paused) stop();

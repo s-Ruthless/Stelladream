@@ -4,6 +4,8 @@ interface LightboxItem {
   caption: string;
   width: string | null;
   height: string | null;
+  naturalWidth: number;
+  naturalHeight: number;
 }
 
 let lightbox: HTMLDivElement | null = null;
@@ -22,6 +24,117 @@ let closeTimer = 0;
 let touchStartX = 0;
 let touchStartY = 0;
 
+const MIN_ZOOM = 0.5;
+const DEFAULT_ZOOM = 1;
+const MAX_ZOOM = 4;
+let zoom = 1;
+let panX = 0;
+let panY = 0;
+let dragging = false;
+let dragStartX = 0;
+let dragStartY = 0;
+let dragOriginX = 0;
+let dragOriginY = 0;
+
+const clampValue = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+let currentNaturalWidth = 0;
+let currentNaturalHeight = 0;
+
+const applyNativePixelCap = () => {
+  if (!lightboxImg) return;
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const width = currentNaturalWidth || lightboxImg.naturalWidth;
+  const height = currentNaturalHeight || lightboxImg.naturalHeight;
+  if (!width || !height) {
+    lightboxImg.style.removeProperty('--lb-native-max-w');
+    lightboxImg.style.removeProperty('--lb-native-max-h');
+    return;
+  }
+  lightboxImg.style.setProperty('--lb-native-max-w', `${width / dpr}px`);
+  lightboxImg.style.setProperty('--lb-native-max-h', `${height / dpr}px`);
+};
+
+const handleLightboxResize = () => {
+  if (!isOpen()) return;
+  applyNativePixelCap();
+  const metrics = getZoomMetrics();
+  if (!metrics) return;
+  const clamped = clampPan(zoom, panX, panY, metrics);
+  panX = clamped.x;
+  panY = clamped.y;
+  applyZoom();
+};
+
+const getZoomMetrics = () => {
+  if (!lightboxImg) return null;
+  const rect = lightboxImg.getBoundingClientRect();
+  return {
+    baseWidth: lightboxImg.offsetWidth,
+    baseHeight: lightboxImg.offsetHeight,
+    baseCenterX: rect.left + rect.width / 2 - panX,
+    baseCenterY: rect.top + rect.height / 2 - panY,
+  };
+};
+
+type ZoomMetrics = NonNullable<ReturnType<typeof getZoomMetrics>>;
+
+const clampPan = (nextZoom: number, x: number, y: number, metrics: ZoomMetrics) => {
+  const scaledW = metrics.baseWidth * nextZoom;
+  const scaledH = metrics.baseHeight * nextZoom;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const minCx = Math.min(scaledW / 2, vw - scaledW / 2);
+  const maxCx = Math.max(scaledW / 2, vw - scaledW / 2);
+  const minCy = Math.min(scaledH / 2, vh - scaledH / 2);
+  const maxCy = Math.max(scaledH / 2, vh - scaledH / 2);
+  const cx = clampValue(metrics.baseCenterX + x, minCx, maxCx);
+  const cy = clampValue(metrics.baseCenterY + y, minCy, maxCy);
+  return { x: cx - metrics.baseCenterX, y: cy - metrics.baseCenterY };
+};
+
+const applyZoom = () => {
+  if (!lightboxImg) return;
+  const transformed =
+    Math.abs(zoom - DEFAULT_ZOOM) > 0.001 || Math.abs(panX) > 0.01 || Math.abs(panY) > 0.01;
+  lightboxImg.style.transform = transformed
+    ? `translate3d(${panX.toFixed(2)}px, ${panY.toFixed(2)}px, 0) scale(${zoom.toFixed(4)})`
+    : '';
+  lightbox?.classList.toggle('is-zoomed', zoom > DEFAULT_ZOOM + 0.001);
+};
+
+const resetZoom = () => {
+  zoom = DEFAULT_ZOOM;
+  panX = 0;
+  panY = 0;
+  dragging = false;
+  lightbox?.classList.remove('is-dragging');
+  applyZoom();
+};
+
+const zoomAtPoint = (clientX: number, clientY: number, nextZoom: number) => {
+  if (!lightboxImg) return;
+  const targetZoom = clampValue(nextZoom, MIN_ZOOM, MAX_ZOOM);
+  if (Math.abs(targetZoom - zoom) < 0.001) return;
+  const metrics = getZoomMetrics();
+  if (!metrics) return;
+
+  const offsetX = (clientX - metrics.baseCenterX - panX) / zoom;
+  const offsetY = (clientY - metrics.baseCenterY - panY) / zoom;
+  let nextX = clientX - metrics.baseCenterX - offsetX * targetZoom;
+  let nextY = clientY - metrics.baseCenterY - offsetY * targetZoom;
+  if (targetZoom <= DEFAULT_ZOOM + 0.001) {
+    nextX = 0;
+    nextY = 0;
+  }
+  const clamped = clampPan(targetZoom, nextX, nextY, metrics);
+  zoom = targetZoom;
+  panX = clamped.x;
+  panY = clamped.y;
+  applyZoom();
+};
+
 const articleImages = () =>
   Array.from(document.querySelectorAll<HTMLImageElement>('.article .prose img'));
 
@@ -36,6 +149,8 @@ const collectItems = (): LightboxItem[] =>
       caption,
       width: img.getAttribute('width'),
       height: img.getAttribute('height'),
+      naturalWidth: img.naturalWidth,
+      naturalHeight: img.naturalHeight,
     };
   });
 
@@ -94,6 +209,68 @@ const ensureLightbox = () => {
   lightboxClose?.addEventListener('click', closeLightbox);
   lightboxPrev?.addEventListener('click', () => stepLightbox(-1));
   lightboxNext?.addEventListener('click', () => stepLightbox(1));
+  lightboxImg?.addEventListener('dragstart', (event) => event.preventDefault());
+  lightboxImg?.addEventListener('load', () => {
+    if (!lightboxImg) return;
+    if (lightboxImg.naturalWidth > 0 && lightboxImg.naturalHeight > 0) {
+      currentNaturalWidth = lightboxImg.naturalWidth;
+      currentNaturalHeight = lightboxImg.naturalHeight;
+    }
+    applyNativePixelCap();
+  });
+
+  lb.addEventListener(
+    'wheel',
+    (event) => {
+      if (!isOpen() || !lightboxImg) return;
+      event.preventDefault();
+      let delta = event.deltaY;
+      if (event.deltaMode === 1) delta *= 16;
+      else if (event.deltaMode === 2) delta *= window.innerHeight;
+      const factor = Math.exp(-delta * 0.0015);
+      zoomAtPoint(event.clientX, event.clientY, zoom * factor);
+    },
+    { passive: false },
+  );
+
+  lightboxImg?.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    if (!isOpen() || zoom <= DEFAULT_ZOOM + 0.001) return;
+    dragging = true;
+    dragStartX = event.clientX;
+    dragStartY = event.clientY;
+    dragOriginX = panX;
+    dragOriginY = panY;
+    lightboxImg?.setPointerCapture?.(event.pointerId);
+    lightbox?.classList.add('is-dragging');
+    event.preventDefault();
+  });
+
+  lightboxImg?.addEventListener('pointermove', (event) => {
+    if (!dragging || event.pointerType !== 'mouse') return;
+    const metrics = getZoomMetrics();
+    if (!metrics) return;
+    const next = clampPan(
+      zoom,
+      dragOriginX + event.clientX - dragStartX,
+      dragOriginY + event.clientY - dragStartY,
+      metrics,
+    );
+    panX = next.x;
+    panY = next.y;
+    applyZoom();
+  });
+
+  const endDrag = (event: PointerEvent) => {
+    if (!dragging) return;
+    dragging = false;
+    lightbox?.classList.remove('is-dragging');
+    if (lightboxImg?.hasPointerCapture?.(event.pointerId)) {
+      lightboxImg.releasePointerCapture(event.pointerId);
+    }
+  };
+  lightboxImg?.addEventListener('pointerup', endDrag);
+  lightboxImg?.addEventListener('pointercancel', endDrag);
 
   lb.addEventListener(
     'touchstart',
@@ -123,6 +300,9 @@ const renderLightbox = () => {
   const item = items[currentIndex];
   if (!item) return;
 
+  resetZoom();
+  currentNaturalWidth = item.naturalWidth || Number(item.width) || 0;
+  currentNaturalHeight = item.naturalHeight || Number(item.height) || 0;
   if (item.width && item.height) {
     lightboxImg.setAttribute('width', item.width);
     lightboxImg.setAttribute('height', item.height);
@@ -130,6 +310,7 @@ const renderLightbox = () => {
     lightboxImg.removeAttribute('width');
     lightboxImg.removeAttribute('height');
   }
+  applyNativePixelCap();
   lightboxImg.src = item.src;
   lightboxImg.alt = item.alt;
 
@@ -193,7 +374,7 @@ const closeLightbox = () => {
   closeTimer = window.setTimeout(() => {
     closeTimer = 0;
     if (lightbox === lb && !lb.classList.contains('is-open')) lb.hidden = true;
-  }, 180);
+  }, 240);
 
   const target = lastFocus;
   lastFocus = null;
@@ -277,6 +458,7 @@ if (!toneWindow.__sdLightboxBound) {
     openFromImage(target as HTMLImageElement);
   });
 
+  window.addEventListener('resize', handleLightboxResize);
   document.addEventListener('astro:page-load', enhanceArticleImages);
   document.addEventListener('astro:after-swap', () => {
     document.documentElement.classList.remove('lightbox-open');
