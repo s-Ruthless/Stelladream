@@ -601,13 +601,10 @@ svg {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-elev);
-  color: var(--text-2);
-  font-size: 0.84rem;
+  height: 44px;
+  padding: 0 2px;
+  color: var(--text);
+  font-size: 0.93rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -616,14 +613,15 @@ svg {
 }
 
 .gh-stars svg {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   flex: none;
   color: var(--tone-amber);
 }
 
 .gh-stars strong {
-  font-weight: 600;
+  font-weight: 650;
+  line-height: 1;
 }
 
 /* ---------- hero ---------- */
@@ -2998,6 +2996,10 @@ body:has(.hero) .to-top {
 
   .site-footer .links a:last-child {
     padding-right: 0;
+  }
+
+  .article .detail-actions .gh-stars {
+    margin-left: auto;
   }
 
   .site-header {
