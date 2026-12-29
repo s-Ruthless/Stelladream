@@ -38,4 +38,19 @@ const about = defineCollection({
   }),
 });
 
-export const collections = { projects, about };
+/**
+ * 自定义纯内容页面集合：每个页面对应 src/content/pages/<路径>.md
+ * 文件名决定访问路径，例如 friends.md → /friends/
+ */
+const pages = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    eyebrow: z.string().default('Page'),
+    updated: z.coerce.date().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { projects, about, pages };

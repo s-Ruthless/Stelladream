@@ -17,6 +17,7 @@ npm run preview  # 预览生产构建
 | --- | --- |
 | 站名、作者信息、首页 / 项目页文案、导航、社交链接、页脚 | `src/data/site.ts` |
 | 关于页内容（标题、简介、联系文案、技术栈） | `src/content/about/about.md` |
+| 自定义纯内容页面（标题、简介、正文，自动生成 `/<文件名>/`） | `src/content/pages/<文件名>.md` |
 | 主题默认模式（`light` 浅色 / `dark` 深色 / `system` 跟随系统） | `src/data/site.ts` 的 `theme.mode` |
 | SEO 分享图与作者职位（Open Graph / Twitter / 结构化数据） | `src/data/site.ts` 的 `seo` |
 | 底部访问量计数器（真实公共计数接口） | `src/data/site.ts` 的 `footer.visits` |
@@ -58,6 +59,30 @@ skills: ['Rust', 'GPUI', 'TypeScript']
 ```
 
 页面标题、副标题、正文、右侧技术栈都会从该文件读取；修改后刷新页面即可看到效果。
+
+## 新增自定义页面
+
+在 `src/content/pages/` 下新建一个 `.md` 文件即可，文件名决定访问路径，例如 `friends.md` 会生成 `/friends/`，也可以建子目录如 `notes/foo.md` → `/notes/foo/`。也可以直接复制目录里的 `_template.md` 修改。
+
+```yaml
+---
+title: 页面标题
+eyebrow: Page
+description: 页面简介，用于页头和 SEO 描述
+updated: 2026-12-29   # 可选
+draft: false          # 可选，true 时不会生成页面
+---
+
+## 小标题
+
+正文使用标准 Markdown。
+```
+
+- 页面会自动套用站点统一的页头、正文排版与页脚
+- 支持标题、列表、引用、链接、代码、图片（自动带灯箱）等 Markdown 内容
+- 正文图片放 `public/images/` 下，用标准 Markdown 图片语法引用
+- 想在顶部导航加入口，在 `src/data/site.ts` 的 `nav` 中添加 `{ href: '/friends', label: '友链' }`
+- `about` 和 `projects` 是保留路径，不要用它们作为自定义页面文件名
 
 ## 新增项目
 

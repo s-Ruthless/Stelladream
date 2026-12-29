@@ -14,6 +14,7 @@ export const GET: APIRoute = async ({ site }) => {
   const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
     (a, b) => a.data.order - b.data.order || b.data.date.valueOf() - a.data.date.valueOf(),
   );
+  const pages = await getCollection('pages', ({ data }) => !data.draft);
   const siteRoot = getSiteRoot(site);
   const latestDate = projects.reduce<Date | undefined>((latest, project) => {
     const current = project.data.updated ?? project.data.date;
@@ -24,6 +25,10 @@ export const GET: APIRoute = async ({ site }) => {
     { loc: siteRoot, lastmod: latestDate },
     { loc: toAbsoluteUrl('/projects/', siteRoot), lastmod: latestDate },
     { loc: toAbsoluteUrl('/about/', siteRoot) },
+    ...pages.map((page) => ({
+      loc: toAbsoluteUrl(normalizePathname(`/${page.id}`), siteRoot),
+      lastmod: page.data.updated,
+    })),
     ...projects.map((project) => ({
       loc: toAbsoluteUrl(normalizePathname(`/projects/${project.id}`), siteRoot),
       lastmod: project.data.updated ?? project.data.date,

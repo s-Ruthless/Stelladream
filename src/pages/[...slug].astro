@@ -1,0 +1,66 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { buildBreadcrumbNode, getSiteRoot, normalizePathname, toAbsoluteUrl } from '../utils/seo';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages', ({ data }) => !data.draft);
+  const reservedRoots = new Set(['about', 'projects']);
+  for (const page of pages) {
+    const root = page.id.split('/')[0];
+    if (reservedRoots.has(root)) {
+      throw new Error(`自定义页面路径冲突：/${page.id} 与现有页面或项目路由冲突，请修改 Markdown 文件名`);
+    }
+  }
+  return pages.map((page) => ({
+    params: { slug: page.id },
+    props: { page },
+  }));
+}
+
+interface Props {
+  page: CollectionEntry<'pages'>;
+}
+
+const { page } = Astro.props;
+const { title, description, eyebrow, updated } = page.data;
+const { Content } = await render(page);
+
+const siteRoot = getSiteRoot(Astro.site);
+const pageUrl = toAbsoluteUrl(normalizePathname(`/${page.id}`), siteRoot);
+const breadcrumbLd = buildBreadcrumbNode(`${pageUrl}#breadcrumb`, [
+  { name: '首页', url: siteRoot },
+  { name: title, url: pageUrl },
+]);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  pageClass="page-custom"
+  modifiedTime={updated}
+  jsonLd={[breadcrumbLd]}
+>
+  <section class="page-head page-head--projects" data-reveal>
+    <div>
+      <span class="eyebrow">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2c.6 5.2 3.8 8.4 9 9-5.2.6-8.4 3.8-9 9-.6-5.2-3.8-8.4-9-9 5.2-.6 8.4-3.8 9-9Z" />
+        </svg>
+        {eyebrow}
+      </span>
+      <h1>{title}</h1>
+    </div>
+    <p>{description}</p>
+  </section>
+
+  <article class="article page-article" data-reveal>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  import '../scripts/lightbox';
+</script>
