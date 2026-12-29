@@ -152,58 +152,20 @@ const createFigure = (img) => {
   };
 };
 
-const imageRatio = (img) => {
-  const src = img?.properties?.src;
-  const size = readImageSize(src);
-  return size && size.height ? size.width / size.height : 1.6;
-};
-
 /**
- * 多图组内后续图片按宽高比自适应分行，不再写死 2 / 3 / 2：
- * 先估算整组所需的行数，再让每行的宽高比之和尽量均衡，
- * 这样不同比例的截图拼在一起时行高更稳定，也不会出现固定列数导致的大块留白。
+ * 多图拼贴固定每行最多 3 张，依次排满后再换行：
+ * 6 张 → 3 + 3，7 张 → 3 + 3 + 1，8 张 → 3 + 3 + 2。
+ * 行内仍按原图宽高比分配宽度并保持等高。
  */
-const planRowsByRatio = (ratios) => {
-  const count = ratios.length;
-  if (count <= 1) return [count];
-
-  const TARGET_ROW_RATIO = 3.3;
-  const totalRatio = ratios.reduce((sum, ratio) => sum + ratio, 0);
-  const estimated = Math.max(1, Math.round(totalRatio / TARGET_ROW_RATIO));
-  const rowCount = Math.max(1, Math.min(Math.floor(count / 2), estimated));
-  const average = totalRatio / rowCount;
-  const minPerRow = Math.floor(count / rowCount) >= 2 ? 2 : 1;
-
-  const counts = [];
-  let cursor = 0;
-  for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
-    const remainingRows = rowCount - rowIndex;
-    if (remainingRows === 1) {
-      counts.push(count - cursor);
-      break;
-    }
-
-    const minEnd = cursor + minPerRow;
-    const maxEnd = count - (remainingRows - 1) * minPerRow;
-    let sum = 0;
-    let bestEnd = minEnd;
-    let bestDiff = Infinity;
-
-    for (let end = cursor + 1; end <= maxEnd; end += 1) {
-      sum += ratios[end - 1];
-      if (end < minEnd) continue;
-      const diff = Math.abs(sum - average);
-      if (diff < bestDiff) {
-        bestDiff = diff;
-        bestEnd = end;
-      }
-      if (sum > average && diff >= bestDiff) break;
-    }
-
-    counts.push(bestEnd - cursor);
-    cursor = bestEnd;
+const planRows = (count) => {
+  const rows = [];
+  let left = count;
+  while (left > 0) {
+    const take = Math.min(3, left);
+    rows.push(take);
+    left -= take;
   }
-  return counts;
+  return rows;
 };
 
 const createRow = (images) => ({
@@ -224,12 +186,12 @@ const createSingleGrid = (images) => ({
   children: images.map((img) => createRow([img])),
 });
 
-/** 包裹在 :::gallery 中的多图：全部图片按宽高比自适应分行拼贴，不再强制首图通栏 */
+/** 包裹在 :::gallery 中的多图：每行最多 3 张，依次排满后换行 */
 const createGalleryGrid = (images) => {
   if (images.length <= 1) return createSingleGrid(images);
 
   const rows = [];
-  const counts = planRowsByRatio(images.map(imageRatio));
+  const counts = planRows(images.length);
   let cursor = 0;
   for (const rowCount of counts) {
     rows.push(createRow(images.slice(cursor, cursor + rowCount)));
@@ -283,8 +245,8 @@ const collectGalleryBlockImages = (node) => {
 /**
  * Sätteri HAST 渲染插件：截图布局
  * - 未用 :::gallery 包裹的图片：每张都按单张通栏展示
- * - 用 :::gallery ... ::: 包裹的图片：全部按宽高比自适应多图拼贴
- * - 多图行数由原图宽高比计算，不固定 2 / 3 / 2 节奏
+ * - 用 :::gallery ... ::: 包裹的图片：每行最多 3 张，行内按宽高比分配宽度
+ * - 6 张为 3 + 3，7 张为 3 + 3 + 1，8 张为 3 + 3 + 2
  * - title 作为图注，没有 title 时回退到 alt
  * - 自动补懒加载、解码方式与 public 图片的真实宽高，宽高读取失败时交给浏览器处理
  */
